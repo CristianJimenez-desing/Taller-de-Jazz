@@ -931,7 +931,7 @@ var tj_default = async (req) => {
   let body = {};
   if (req.method === "POST") {
     const txt = await req.text();
-    if (txt.length > 6e5) return J({ error: "Datos demasiado grandes" }, 413);
+    if (txt.length > 55e5) return J({ error: "Datos demasiado grandes" }, 413);
     try {
       body = JSON.parse(txt || "{}");
     } catch {
@@ -1040,6 +1040,34 @@ var tj_default = async (req) => {
     }
     await store.setJSON("u/" + body.id, r);
     return J({ ok: true });
+  }
+  if (op === "backup") {
+    const { blobs } = await store.list({ prefix: "u/" });
+    const users = [];
+    for (const b of blobs) {
+      const r = await store.get(b.key, { type: "json" });
+      if (r) users.push(r);
+    }
+    return J({ app: "taller-de-jazz", version: 1, date: (/* @__PURE__ */ new Date()).toISOString(), users });
+  }
+  if (op === "restore") {
+    const list = Array.isArray(body.users) ? body.users : null;
+    if (!list) return J({ error: "El archivo no es una copia del taller." }, 400);
+    let n = 0, skipped = 0;
+    for (const r of list) {
+      if (!r || !okId(r.id)) {
+        skipped++;
+        continue;
+      }
+      const cur = await getU(r.id);
+      if (cur && !body.overwrite) {
+        const time = { ...r.time || {} };
+        for (const d in cur.time || {}) time[d] = Math.max(time[d] || 0, cur.time[d] || 0);
+        await store.setJSON("u/" + r.id, { ...r, ...cur, time, data: { ...r.data || {}, ...cur.data || {} } });
+      } else await store.setJSON("u/" + r.id, r);
+      n++;
+    }
+    return J({ ok: true, restored: n, skipped });
   }
   if (op === "delete") {
     if (!okId(body.id) || body.id === ADMIN_ID) return J({ error: "id inv\xE1lido" }, 400);
