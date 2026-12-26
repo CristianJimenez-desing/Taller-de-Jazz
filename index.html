@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taller de jazz</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#07101d">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taller de jazz">
 <meta name="claude:search" content="Curso interactivo de piano jazz en seis niveles, de principiante a profesional, con un teclado siempre visible que muestra y hace sonar cada acorde con piano de cola y Rhodes. Incluye fundamentos, acordes, escalas, ritmos de jazz con cuadrícula, más de 40 progresiones de jazz, blues, soul y gospel con página propia, canciones con melodía y ritmo, rearmonización de tus propias canciones, frases de improvisación por nivel, oído, técnica, evaluaciones con audio y seguimiento del progreso. Tema oscuro azul noche con rojo estilo Nord, y tema claro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4958,6 +4965,9 @@ setSt();try{loadSet(snd)}catch(e){}
 route(true);refreshProgress();stH();
 window.addEventListener('claude:export',e=>{try{const rows=$$('.page.on .card, .page.on .ch').slice(0,400).map(x=>({Texto:x.textContent.trim().replace(/\s+/g,' ')}));e.detail.setRows('.page.on',rows)}catch(x){}});
 if(window.__lab)window.__lab.ex=code=>eval(code);
+
+/* aplicación instalable: el service worker solo se registra en el sitio publicado (Netlify u otro dominio propio) */
+try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}catch(e){}
 
 }
 </script>
