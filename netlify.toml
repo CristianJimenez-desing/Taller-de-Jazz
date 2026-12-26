@@ -1,0 +1,12 @@
+# Taller de jazz · configuración de Netlify
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+# Los sonidos de piano y Rhodes casi nunca cambian: que el navegador los guarde en caché.
+[[headers]]
+  for = "/s/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

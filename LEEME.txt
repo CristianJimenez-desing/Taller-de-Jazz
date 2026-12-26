@@ -1,0 +1,41 @@
+TALLER DE JAZZ · CARPETA PARA NETLIFY
+=====================================
+
+Contenido
+  index.html               el taller
+  s/                       sonidos (piano, Rhodes)
+  netlify/functions/tj.mjs cuentas, progreso y tiempo de práctica (no necesita instalar nada)
+  netlify.toml             configuración
+
+IMPORTANTE: arrastrar la carpeta a la zona "drag and drop" de Netlify NO publica la función.
+El taller abriría, pero sin cuentas. Usa GitHub (todo desde el navegador de un computador):
+
+1) GitHub
+   - Entra a github.com (crea una cuenta gratis si no tienes).
+   - Botón "New" (nuevo repositorio) > nombre: taller-de-jazz > Private > Create repository.
+   - Clic en "uploading an existing file".
+   - Arrastra lo que hay DENTRO de esta carpeta: index.html, netlify.toml, LEEME.txt
+     y las carpetas "s" y "netlify" (arrástralas como carpetas, no su contenido suelto).
+   - Espera a que suban los archivos y pulsa "Commit changes".
+
+2) Netlify
+   - Para conservar el enlace que ya tienes: abre tu proyecto > Project configuration >
+     Build & deploy > Continuous deployment > Link repository > GitHub > taller-de-jazz.
+     (O, para un sitio nuevo: Add new project > Import an existing project > GitHub.)
+   - Build command: déjalo vacío.  Publish directory: .   (un punto)  > Deploy.
+
+3) Comprueba
+   - https://TU-SITIO.netlify.app/.netlify/functions/tj?op=ping
+     debe responder {"ok":true,"accounts":true}
+   - Abre el taller y entra como administrador:
+       Nombre: Cristian   Apellido: Guerrero   Clave: Tallerdejazz
+   - Toca tu nombre (arriba a la derecha) > Panel del administrador > Crear estudiante.
+     La clave de cada estudiante viene puesta en 12345; puedes cambiarla.
+
+Cambiar la clave del administrador (recomendado)
+   Project configuration > Environment variables > Add a variable
+   Nombre: ADMIN_PASS   Valor: tu nueva clave. Después: Deploys > Trigger deploy.
+
+Actualizar el taller más adelante
+   Sube a GitHub el index.html nuevo (Add file > Upload files) y Netlify publica solo.
+   Los estudiantes y su progreso no se borran.
