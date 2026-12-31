@@ -899,8 +899,9 @@ import crypto from "node:crypto";
 var ADMIN_ID = "cristian-guerrero";
 var ADMIN_NAME = "Cristian Guerrero";
 var ADMIN_PASS = () => process.env.ADMIN_PASS || "Tallerdejazz";
-var INST = ["piano", "guitar"];
-var fam = (v) => v === "guitar" ? "guitar" : ["piano", "grand", "rhodes", "velvet"].includes(v) ? "piano" : null;
+var INST = ["piano", "guitar", "bass", "voice"];
+var fam = (v) => v === "guitar" || v === "bass" || v === "voice" ? v : ["piano", "grand", "rhodes", "velvet"].includes(v) ? "piano" : null;
+var INSTA = { piano: "el piano. El\xEDgelo", guitar: "la guitarra. El\xEDgela", bass: "el bajo. El\xEDgelo", voice: "la voz. El\xEDgela" };
 var DAY = 864e5;
 var J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 var okId = (id) => typeof id === "string" && /^[a-z0-9-]{3,60}$/.test(id);
@@ -925,7 +926,7 @@ function sums(T) {
   }
   return { td, t7, t30, tot };
 }
-var pub = (r) => r && { id: r.id, name: r.name, inst: fam(r.inst), level: r.level, pct: r.pct, done: r.done, updated: r.updated, created: r.created, lastLogin: r.lastLogin, prog: r.prog || null, nvis: (r.visits || []).length, ...sums(r.time) };
+var pub = (r) => r && { id: r.id, name: r.name, inst: fam(r.inst), unlock: r.unlock || 1, level: r.level, pct: r.pct, done: r.done, updated: r.updated, created: r.created, lastLogin: r.lastLogin, prog: r.prog || null, nvis: (r.visits || []).length, page: r.page || null, pageT: r.pageT || null, lastVisit: (r.visits || []).slice(-1)[0] || null, admin: !!r.admin, ...sums(r.time) };
 function addVisit(rec, v) {
   if (!v || !/^[a-z0-9]{8,32}$/.test(String(v.sid || ""))) return;
   const now = Date.now(), cl = (x, a, b) => Math.max(a, Math.min(b, +x || 0));
@@ -949,7 +950,8 @@ function cleanProg(p) {
     if (String(k).length < 40 && Array.isArray(a)) sec[k] = [Math.max(0, +a[0] || 0), Math.max(0, +a[1] || 0)];
   }
   const recent = Array.isArray(p.recent) ? p.recent.slice(0, 15).map((x) => [String(x[0] || "").slice(0, 60), String(x[1] || "").slice(0, 120), +x[2] || 0]) : [];
-  return { lv, sec, recent };
+  const el = p.el && typeof p.el === "object" ? { days: Math.max(0, +p.el.days || 0), streak: Math.max(0, +p.el.streak || 0), last: String(p.el.last || "").slice(0, 10) } : null;
+  return { lv, sec, recent, el };
 }
 var tj_default = async (req) => {
   const store = getStore({ name: "taller-jazz", consistency: "strong" });
@@ -989,20 +991,20 @@ var tj_default = async (req) => {
     }
     if (!rec.admin && !INST.includes(body.inst)) return J({ error: "Elige el instrumento al que vas a entrar." }, 400);
     if (rec.inst) rec.inst = fam(rec.inst);
-    if (!rec.admin && rec.inst && rec.inst !== body.inst) return J({ error: "Este no es tu instrumento: el tuyo es " + (rec.inst === "guitar" ? "la guitarra. El\xEDgela" : "el piano. El\xEDgelo") + " y vuelve a entrar.", code: "inst", inst: rec.inst }, 403);
+    if (!rec.admin && rec.inst && rec.inst !== body.inst) return J({ error: "Este no es tu instrumento: el tuyo es " + (INSTA[rec.inst] || "otro") + " y vuelve a entrar.", code: "inst", inst: rec.inst }, 403);
     if (!rec.admin && !rec.inst) rec.inst = body.inst;
     rec.lastLogin = Date.now();
     await store.setJSON("u/" + id, rec);
     const t = crypto.randomBytes(24).toString("hex");
     await store.setJSON("s/" + t, { id, admin: !!rec.admin, exp: Date.now() + 60 * DAY });
-    return J({ token: t, id, name: rec.name, admin: !!rec.admin, inst: fam(rec.inst), rec: { data: rec.data || {}, time: rec.time || {} } });
+    return J({ token: t, id, name: rec.name, admin: !!rec.admin, inst: fam(rec.inst), unlock: rec.unlock || 1, rec: { data: rec.data || {}, time: rec.time || {} } });
   }
   const S = await session();
   if (!S) return J({ error: "Tu sesi\xF3n termin\xF3: vuelve a entrar (401)" }, 401);
   if (op === "me") {
     const r = await getU(S.id);
     if (!r) return J({ error: "Usuario borrado (401)" }, 401);
-    return J({ id: r.id, name: r.name, admin: !!r.admin, inst: fam(r.inst), rec: { data: r.data || {}, time: r.time || {} } });
+    return J({ id: r.id, name: r.name, admin: !!r.admin, inst: fam(r.inst), unlock: r.unlock || 1, rec: { data: r.data || {}, time: r.time || {} } });
   }
   if (op === "logout") {
     await store.delete("s/" + token);
@@ -1024,6 +1026,10 @@ var tj_default = async (req) => {
       updated: Date.now()
     };
     addVisit(rec, body.visit);
+    if (typeof body.page === "string") {
+      rec.page = body.page.slice(0, 120);
+      rec.pageT = Date.now();
+    }
     await store.setJSON("u/" + S.id, rec);
     return J({ ok: true });
   }
@@ -1031,11 +1037,15 @@ var tj_default = async (req) => {
   if (op === "list") {
     const { blobs } = await store.list({ prefix: "u/" });
     const users = [];
+    const staff = [];
     for (const b of blobs) {
       const r = await store.get(b.key, { type: "json" });
-      if (r && !r.admin) users.push(pub(r));
+      if (!r) continue;
+      if (r.admin) {
+        if (r.id !== ADMIN_ID) staff.push({ id: r.id, name: r.name, lastLogin: r.lastLogin || null });
+      } else users.push(pub(r));
     }
-    return J({ users });
+    return J({ users, staff, now: Date.now() });
   }
   if (op === "visits") {
     const { blobs } = await store.list({ prefix: "u/" });
@@ -1045,6 +1055,16 @@ var tj_default = async (req) => {
       if (r && !r.admin) users.push({ id: r.id, name: r.name, inst: fam(r.inst), visits: r.visits || [] });
     }
     return J({ users });
+  }
+  if (op === "plan") {
+    const p = await store.get("cfg/plan", { type: "json" }).catch(() => null);
+    return J({ plan: p || null });
+  }
+  if (op === "planSave") {
+    const p = body.plan;
+    if (!p || typeof p !== "object" || JSON.stringify(p).length > 2e5) return J({ error: "Calendario inv\xE1lido" }, 400);
+    await store.setJSON("cfg/plan", { ...p, by: S.id, at: Date.now() });
+    return J({ ok: true });
   }
   if (op === "user") {
     if (!okId(body.id)) return J({ error: "id inv\xE1lido" }, 400);
@@ -1058,7 +1078,7 @@ var tj_default = async (req) => {
     if (await getU(id)) return J({ error: "Ya existe un estudiante con ese nombre y apellido." }, 409);
     if (pass.length < 4) return J({ error: "La clave debe tener al menos 4 caracteres." }, 400);
     const salt = crypto.randomBytes(12).toString("hex");
-    await store.setJSON("u/" + id, { id, name: first + " " + last, salt, hash: hash(pass, salt), inst: fam(body.inst), created: Date.now(), time: {}, data: {} });
+    await store.setJSON("u/" + id, { id, name: first + " " + last, salt, hash: hash(pass, salt), inst: body.admin ? null : fam(body.inst), admin: !!body.admin, created: Date.now(), time: {}, data: {} });
     return J({ ok: true, id });
   }
   if (op === "update") {
@@ -1071,6 +1091,8 @@ var tj_default = async (req) => {
       r.hash = hash(String(body.pass), r.salt);
     }
     if (body.inst !== void 0) r.inst = fam(body.inst);
+    if (body.admin !== void 0) r.admin = !!body.admin;
+    if (body.unlock !== void 0) r.unlock = Math.max(1, Math.min(6, Math.round(+body.unlock) || 1));
     if (body.reset) {
       r.data = {};
       r.time = {};
