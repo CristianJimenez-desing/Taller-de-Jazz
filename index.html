@@ -1065,11 +1065,11 @@ const nm=(t,pc)=>t[md(pc)];
 const pretty=s=>esc(s).replace('69','6/9').replace(/b/g,'♭').replace(/#/g,'♯');
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const INSTR=(()=>{try{const v=JSON.parse(localStorage.getItem('tj-instr'));return v=='guitar'||v=='bass'||v=='voice'?v:'piano'}catch(e){return'piano'}})(),GTR=INSTR=='guitar',BASS=INSTR=='bass',FB=GTR||BASS,VOICE=INSTR=='voice';
+const INSTR=(()=>{try{const v=JSON.parse(localStorage.getItem('tj-instr'));return v=='guitar'||v=='bass'||v=='voice'||v=='ukulele'?v:'piano'}catch(e){return'piano'}})(),UKE=INSTR=='ukulele',GTR=INSTR=='guitar'||UKE,BASS=INSTR=='bass',FB=GTR||BASS,VOICE=INSTR=='voice';
 /* voz: tipo de voz y su tesitura (rango cómodo); todo lo que el cantante canta se lleva a este rango por octavas */
 const VTYPES={soprano:{n:'Soprano',lo:60,hi:81},mezzo:{n:'Mezzosoprano',lo:57,hi:77},contralto:{n:'Contralto',lo:53,hi:74},tenor:{n:'Tenor',lo:48,hi:69},baritono:{n:'Barítono',lo:45,hi:65},bajo:{n:'Bajo',lo:40,hi:62}};
 const VR={k:(()=>{try{const v=JSON.parse(localStorage.getItem('tj-vtype'));return VTYPES[v]?v:'mezzo'}catch(e){return'mezzo'}})()};
-const vRange=()=>VTYPES[VR.k];
+const vRange=()=>UKE?{lo:60,hi:83,n:'ukelele'}:VTYPES[VR.k];
 /* desplazamiento por octavas que deja una línea en el centro de la tesitura */
 const vShift=ms=>{if(!ms.length)return 0;const a=ms.slice().sort((x,y)=>x-y),med=a[a.length>>1],R=vRange(),c=(R.lo+R.hi)/2;let k=Math.round((med-c)/12)*12;while(a[a.length-1]-k>R.hi+3&&a[0]-k-12>=R.lo-5)k+=12;while(a[0]-k<R.lo-3&&a[a.length-1]-k+12<=R.hi+5)k-=12;return k};
 
@@ -1325,7 +1325,7 @@ const MN=[];for(let m=21;m<=108;m++)MN.push([String(m),m]);
 /* bajos: contrabajo cada tercera menor; eléctricos cromáticos */
 const VON=Array.from({length:17},(_,i)=>36+3*i);
 const BCN=[21,24,27,30,33,36,39,42,45,48,51,54,57,60],BEN=Array.from({length:42},(_,i)=>23+i),BWN=Array.from({length:41},(_,i)=>23+i);
-const GJE=[37,40,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84],GAN=[40,43,46,49,52,55,58,61,64,68,71,74,77,80,83],GNN=[35,38,40,42,44,45,47,49,50,52,54,55,57,59,61,63,64,66,68,69,71,73,75,76,78,80,81,82],GF=a=>a.map(n=>[String(n),n]);
+const GJE=[37,40,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84],GAN=[40,43,46,49,52,55,58,61,64,68,71,74,77,80,83],GNN=[35,38,40,42,44,45,47,49,50,52,54,55,57,59,61,63,64,66,68,69,71,73,75,76,78,80,81,82],GF=a=>a.map(n=>[String(n),n]),UKN=Array.from({length:27},(_,i)=>60+i),UTN=[60,62,64,66,67,69,71,73,75,77,79,81,84];
 const RHN={0:[29,35,40,45,50,55,59,62,65,71,76,81,86,91,96],1:[29,35,40,45,50,55,59,62,65],2:[29,35,40,45,50,55,59,62,65,71,76,81,86,91,96],3:[29,35,40,45,50,55,59,62,65,71,76],4:[29,35,40,45,50,55,59,62,65,71,76,81,86,91,96]};
 const TREM={on:!!store.get('tj-trem',false),d:.09};
 const VRN={"0": [29, 35, 40, 45, 50, 55, 59, 62, 65, 71, 76, 81, 86, 91, 96], "1": [29, 35, 40, 45, 50, 55, 59, 62, 65, 71, 76, 81, 86, 91, 96], "2": [29, 35, 40, 45, 50, 55, 59, 62, 65], "3": [29, 35, 40, 45, 50, 55, 59, 62, 65, 71, 76, 81, 86, 91, 96], "4": [29, 35, 40, 45, 50, 55, 59, 62, 65, 71, 76]};
@@ -1341,11 +1341,13 @@ vaah:{L:[{d:'s/va/',files:GF(VON),gm:1}],c:[1],main:0,rel:.26,g:1.2,xf:1,gt:1,bs
 bwarm:{L:[{d:'s/bw/',files:GF(BWN),gm:1}],c:[1],main:0,rel:.08,g:1.3,xf:1,gt:1,bs:1,lb:'Bajo eléctrico redondo'},
 gsteel:{L:[{d:'s/ga/',files:GF(GAN),gm:1}],c:[1],main:0,rel:.1,g:1.25,xf:1,gt:1,lb:'Guitarra acústica de acero'},
 gnylon:{L:[{d:'s/gn/',files:GF(GNN),gm:1}],c:[1],main:0,rel:.12,g:1.35,xf:1,gt:1,lb:'Guitarra clásica de nylon'},
+uke:{L:[{d:'s/uk/',files:GF(UKN),gm:1}],c:[1],main:0,rel:.1,g:1.35,xf:1,gt:1,lb:'Ukelele de concierto'},
+uket:{L:[{d:'s/ut/',files:GF(UTN),gm:1}],c:[1],main:0,rel:.1,g:1.25,xf:1,gt:1,lb:'Ukelele tenor'},
 velvet:{L:[0,1,2,3,4].map(i=>({d:'s/vr/',pre:i+'_',files:VRN[i].map(n=>[String(n),n]),gm:1})),c:[.08,.28,.5,.7,.9],main:1,rel:.22,g:.27,xf:1,ep:1,trem:0,bark:0,dk:2.6,atk:.007,lb:'Rhodes cálido'},};
 const LIGHT=(()=>{try{return (navigator.deviceMemory&&navigator.deviceMemory<=4)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)}catch(e){return false}})();
 if(LIGHT)['grand','upright'].forEach(k=>{const S=SMP[k];S.L=S.L.slice(1);S.c=[.25,.55,.85];S.main=1});
-const SNDS=VOICE?['vooh','vaah','grand']:BASS?['bupright','belec','bwarm']:GTR?['gjazz','gsteel','gnylon']:['grand','rhodes','velvet'];
-const SNDN={vooh:'Voz guía («uh», para cantar con ella)',vaah:'Coro («ah», para las voces)',bupright:'Contrabajo (jazz acústico)',belec:'Bajo eléctrico de dedos (soul y funk)',bwarm:'Bajo eléctrico redondo (balada y R&B)',gjazz:'Guitarra de jazz (archtop eléctrica)',gsteel:'Acústica de acero (soul, blues y pop)',gnylon:'Clásica de nylon (bossa y balada)',grand:'Piano',upright:'Piano vertical',velvet:'Rhodes cálido (jazz y neo-soul)',rhodes:'Rhodes Mark I',cp80:'Escenario Nord · piano eléctrico CP-80',wurli:'Escenario Nord · Wurlitzer'};
+const SNDS=UKE?['uke','uket']:VOICE?['vooh','vaah','grand']:BASS?['bupright','belec','bwarm']:GTR?['gjazz','gsteel','gnylon']:['grand','rhodes','velvet'];
+const SNDN={uke:'Ukelele de concierto (cuerda por cuerda, nylon)',uket:'Ukelele tenor (más cuerpo y sustain)',vooh:'Voz guía («uh», para cantar con ella)',vaah:'Coro («ah», para las voces)',bupright:'Contrabajo (jazz acústico)',belec:'Bajo eléctrico de dedos (soul y funk)',bwarm:'Bajo eléctrico redondo (balada y R&B)',gjazz:'Guitarra de jazz (archtop eléctrica)',gsteel:'Acústica de acero (soul, blues y pop)',gnylon:'Clásica de nylon (bossa y balada)',grand:'Piano',upright:'Piano vertical',velvet:'Rhodes cálido (jazz y neo-soul)',rhodes:'Rhodes Mark I',cp80:'Escenario Nord · piano eléctrico CP-80',wurli:'Escenario Nord · Wurlitzer'};
 const SYN={};
 const bufs={},loading={},XB={rel:new Map(),ped:{}};for(const k in SMP)bufs[k]=SMP[k].L.map(()=>new Map());
 let lfoT=null;let ac=null,master=null,rev=null,lfoE=null,lfoO=null,lfoW=null,lfoS=null,snd=store.get('tj-snd','grand');snd=({ep:'rhodes',suitcase:'rhodes',blues:'rhodes',pad:'grand',synth:'grand',cp80:'grand',wurli:'rhodes',upright:'velvet'})[snd]||snd;if(!SNDS.includes(snd))snd=SNDS[0];
@@ -1361,6 +1363,8 @@ const EQS={vooh:{hp:70,ls:0,p1:-1,f1:350,p2:1.5,f2:2800,hs:-2,fh:7000,ir:'hall',
  blues:{hp:45,ls:2,p1:3,f1:850,p2:-2,f2:2600,hs:-6,fh:3800,ir:'plate',wet:.28,w:.9,x:0,st:.1},
  gjazz:{hp:70,ls:.5,p1:1,f1:220,p2:2,f2:2600,hs:-1,fh:6500,ir:'room',wet:.14,w:1,x:0,st:.1},
  gsteel:{hp:75,ls:-1,p1:-1.5,f1:280,p2:1.5,f2:3200,hs:1,fh:7500,ir:'room',wet:.17,w:1,x:0,st:.14},
+ uke:{hp:150,ls:.4,p1:-1.5,f1:350,p2:1.5,f2:2800,hs:-.5,fh:7000,ir:'room',wet:.17,w:1,x:0,st:.12},
+ uket:{hp:150,ls:.6,p1:-1,f1:350,p2:1,f2:2800,hs:-.5,fh:7000,ir:'room',wet:.17,w:1,x:0,st:.12},
  gnylon:{hp:62,ls:.5,p1:-1,f1:300,p2:1,f2:3000,hs:-1,fh:6500,ir:'room',wet:.19,w:1,x:0,st:.14},
  velvet:{hp:36,ls:1.2,p1:1.8,f1:340,p2:-1.8,f2:2700,hs:-2.5,fh:6200,ir:'room',wet:.2,w:1,x:0,st:.04,ch:.24},
  cp80:{hp:45,ls:1.5,p1:2,f1:700,p2:-1.5,f2:2600,hs:-3,fh:6500,ir:'hall',wet:.34,w:1,x:0,st:.22},
@@ -1476,7 +1480,7 @@ const jit=a=>(Math.random()-.5)*a;
 /* el roce de la púa: un golpe de ruido muy corto y agudo al empezar cada rasgueo, lo que el oído reconoce como guitarra */
 let PKB=null;function gPick(t,v,dest,up){try{const a=A();if(!PKB){const n=Math.floor(a.sampleRate*.03);PKB=a.createBuffer(1,n,a.sampleRate);const d=PKB.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(a.sampleRate*.004))}
  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=PKB;f.type='bandpass';f.frequency.value=up?4200:3200;f.Q.value=.9;g.gain.value=Math.min(.5,v*(snd=='gnylon'?.35:.6));s.connect(f);f.connect(g);out(g,dest);s.start(Math.max(a.currentTime,t))}catch(e){}}
-function gStrum(cm,t,dur,v,dest,up,bk){const ms=[...new Set(cm)].sort((a,b)=>a-b),n=ms.length;if(!n)return;if(snd!="gnylon"||dur<.4)gPick(t,v,dest,up);
+function gStrum(cm,t,dur,v,dest,up,bk){const ms=UKE?[...new Set(cm)]:[...new Set(cm)].sort((a,b)=>a-b),n=ms.length;if(!n)return;if((snd!="gnylon"&&!UKE)||dur<.4)gPick(t,v*(UKE?.35:1),dest,up);
  /* una púa real tarda 8–20 ms entre cuerda y cuerda; más rápido en golpes cortos, más suelto en acordes largos; hacia arriba solo las cuerdas agudas */
  const sp=Math.max(.008,Math.min(.02,.008+dur*.012))*(up?.85:1)*(.9+Math.random()*.2),ord=up?ms.slice(n>=5?2:n>=4?1:0).reverse():ms;
  ord.forEach((m,k)=>{let acc=up?(.72-.04*k):(.88+.12*(k==0)+.05*k/n);if(bk&&m<48)acc*=.6;tone(m,t+k*sp+jit(.0025),Math.max(Math.min(dur,.1),dur-k*sp+.02),v*acc*(.93+Math.random()*.12),dest)})}
@@ -1553,7 +1557,7 @@ function showScale(id,rn,quiet){
  $('#sWhy').innerHTML=`<b>${esc(s.n)}.</b> ${esc(s.h)}`;
  if(quiet)return ms;stopSeq();playLine(ms.concat(ms.slice(0,-1).reverse()),.2);return ms
 }
-function playLine(ms,gap,dur){if(VOICE&&ms.length){const k=vShift(ms);ms=ms.map(m=>m-k)}gap=gap/(typeof TEMPO!='undefined'?TEMPO.f:1);if(dur)dur=dur/(typeof TEMPO!='undefined'?TEMPO.f:1);try{const a=A();ready().then(()=>{const t0=a.currentTime+.04;ms.forEach((m,i)=>tone(m,t0+i*gap,dur||gap*1.4,.32))})}catch(e){}}
+function playLine(ms,gap,dur){if((VOICE||UKE)&&ms.length){const k=vShift(ms);ms=ms.map(m=>m-k)}gap=gap/(typeof TEMPO!='undefined'?TEMPO.f:1);if(dur)dur=dur/(typeof TEMPO!='undefined'?TEMPO.f:1);try{const a=A();ready().then(()=>{const t0=a.currentTime+.04;ms.forEach((m,i)=>tone(m,t0+i*gap,dur||gap*1.4,.32))})}catch(e){}}
 /* modo evaluación: muestra teclas sin nombres para no revelar la respuesta */
 function topNotes(c,ms,mode){show(c,{mode:mode||vm});const p=parse(c);if(!p||!ms||!ms.length)return;act=new Map(ms.filter(m=>m>=LO&&m<=HI).map(m=>{const iv=md(m-p.r),f=fmla(p.q).find(l=>md(lsem(l))==iv)||['1','b9','9','b3','3','4','b5','5','b6','6','b7','7'][iv];return[m,{l:f,c:cat(f)}]}));draw()}
 function showAnon(ms,title,sub){act=new Map(ms.filter(m=>m>=LO&&m<=HI).map(m=>[m,{l:'',c:'q'}]));draw();$('#sName').textContent=title;$('#sRn').textContent='';$('#sQ').textContent=sub||'';$('#sChips').innerHTML='';$('#sWhy').innerHTML='Escucha y mira las teclas: el nombre se revela al responder.'}
@@ -1777,7 +1781,7 @@ function perform(items,o){o=o||{};if(TEMPO.f!=1&&o.bpm&&!o.__tf){o={...o,bpm:Mat
   /* en canciones y progresiones (reproductor con melInst) la melodía la toca otro instrumento en su registro y el bajo sigue con su línea */
   const mSong=BASS&&('melInst' in o)&&mq.length>0;
   /* voz: la línea (melodía, ejercicio o frase) se lleva a la tesitura del cantante; con «Tu turno» la voz guía calla y el cantante canta solo con la base */
-  const vSh=VOICE&&mq.length?vShift(mq.filter(x=>!x.acc).map(x=>x.m)):0,vMute=VOICE&&(o.noComp||o.vMute);
+  const vSh=(VOICE||UKE)&&mq.length?vShift(mq.filter(x=>!x.acc).map(x=>x.m)):0,vMute=VOICE&&(o.noComp||o.vMute);
   const mSh=(()=>{if(!BASS||!mq.length||mSong)return 0;const a=mq.map(x=>x.m).sort((x,y)=>x-y),md2=a[a.length>>1];let k=0;while(md2-k>50)k+=12;return k})(),brn=rng('bw:'+(o.seed||'')+':'+items.map(x=>x.c).join(''));
   const pump=()=>{if(my!=seq)return;const lim=a.currentTime+LA;
   while(ii<items.length&&t<lim){const i=ii++,it=items[i];const p=parse(it.c);if(!p){t+=it.beats*spb;gb+=it.beats;continue}
@@ -1804,7 +1808,7 @@ function perform(items,o){o=o||{};if(TEMPO.f!=1&&o.bpm&&!o.__tf){o={...o,bpm:Mat
    }
    /* el desglose recibe el voicing completo, el mismo que dibuja el panel de arriba (aunque con la base suene sin raíz porque la toca el bajo) */
    const tc=t,cmS=v.map(x=>x.m);at(tc,()=>{document.dispatchEvent(new CustomEvent('tj-ch',{detail:{i,c:it.c,cm:cmS,first:!!it.first,mode,gv:gvNow,G}}));if(GTR)GVC=gcenNow==null?null:gcenPrev(gvNow);show(it.c,{...(it.opt||{}),mode});if(GTR)GVC=null;baseAct=new Map(act);if(hlP!=null||hlM!=null)hl(hlM,'m');mark(it.el);if(o.label)o.label(i,it);const np=$('#nowPlay');if(np)np.innerHTML=`<span class="now">${pretty(it.c)}</span>${it.bar!=null?' · compás '+(it.bar+1):''}`});
-   if(o.phrase){const ns=it.ph||improv(p,n,nb,o.plv||1,rng((o.seed||'x')+':'+(it.k!=null?it.k:i)+':'+(o.plv||1)),pst),vk=VOICE?vShift(ns.map(x=>x.m)):0;ns.forEach(x=>{const ab=gb-(o.gb0||0)+x.b;if(melBusy.some(([s,e])=>ab<e-.05&&ab+x.d>s+.05))return;const tt=t+sw(x.b)*spb,xm=BASS?bRg(x.m,24):VOICE?x.m-vk:x.m;if(!vMute)tone(xm,tt,Math.max(.1,x.d*spb*.9),x.v*MIX.m*(BASS?1.2:1),b);at(tt+.005,()=>{hl(xm,'p');document.dispatchEvent(new CustomEvent('tj-nt',{detail:{m:xm,k:'p',d:x.d*spb}}))})})}
+   if(o.phrase){const ns=it.ph||improv(p,n,nb,o.plv||1,rng((o.seed||'x')+':'+(it.k!=null?it.k:i)+':'+(o.plv||1)),pst),vk=(VOICE||UKE)?vShift(ns.map(x=>x.m)):0;ns.forEach(x=>{const ab=gb-(o.gb0||0)+x.b;if(melBusy.some(([s,e])=>ab<e-.05&&ab+x.d>s+.05))return;const tt=t+sw(x.b)*spb,xm=BASS?bRg(x.m,24):VOICE?x.m-vk:x.m;if(!vMute)tone(xm,tt,Math.max(.1,x.d*spb*.9),x.v*MIX.m*(BASS?1.2:1),b);at(tt+.005,()=>{hl(xm,'p');document.dispatchEvent(new CustomEvent('tj-nt',{detail:{m:xm,k:'p',d:x.d*spb}}))})})}
    t+=dur;gb+=nb}
   while(mi<mq.length){const x=mq[mi],tt=t0+sw(x.b)*spb;if(tt>lim)break;mi++;if(tt<a.currentTime)continue;const xm=VOICE?x.m-vSh:BASS&&!mSong?bRg(x.m,mSh):x.m;if(!(vMute&&!x.acc))tone(xm,tt,Math.max(.14,x.d*spb*.93),(x.v||.52)*MIX.m*(BASS&&!mSong?1.25:VOICE?1.1:1),b,VOICE?undefined:mSong?(o.melInst||(BCOMP.k!='none'?BCOMP.k:'rhodes')):BASS?undefined:o.melInst);if(mSong)continue;at(tt+.005,()=>{hl(xm,'m');document.dispatchEvent(new CustomEvent('tj-nt',{detail:{m:xm,k:'m',d:x.d*spb,acc:!!x.acc}}))})}
   if(ii<items.length||mi<mq.length)timers.push(setTimeout(pump,LIGHT?350:600))};
@@ -4560,10 +4564,10 @@ function histHub(){const y0=1895,y1=2026,W=y1-y0,pct=y=>((y-y0)/W*100).toFixed(2
  else body=BIB;
  return`<div class="band"><div class="wrap">${tabs}${body}</div></div>`}
 function eraPage(e){const i=ERAS.indexOf(e),nx=ERAS.filter(x=>x.ln==e.ln).sort((a,b)=>a.y0-b.y0),k=nx.indexOf(e);const pv=nx[k-1],nn=nx[k+1];
- return phead({crumbs:[['Historia','#historia'],e.t],eyebrow:LANES[e.ln]+' · '+e.y0+'–'+(e.y1>=2026?'hoy':e.y1),title:esc(e.t),lead:esc(e.p)})+`<div class="band"><div class="wrap narrow"><div class="prose big"><p>${esc(e.d)}</p></div>${(X=>X?`<h3>La época</h3><div class="prose"><p>${esc(X.c)}</p></div><h3>Cómo nació</h3><div class="prose"><p>${esc(X.n)}</p></div>`:'')(ERAX[e.id])}<div class="how"><b>Lo que aportó a la armonía y al ritmo:</b> ${esc(e.a)}</div>${FB&&e.gx?`<h3>${BASS?'El bajo':'La guitarra'} en esta época</h3><div class="prose"><p>${esc(e.gx)}</p></div>`:''}${ERAX[e.id]?`<h3>Lo que queda hoy</h3><div class="prose"><p>${esc(ERAX[e.id].q)}</p></div>`:''}<p class="mini">Se estudia sobre todo desde el nivel ${e.lv}.</p>${histLinks(e)}<div class="ctl">${pv?`<a class="btn" href="#epoca-${pv.id}">← ${esc(pv.t)}</a>`:''}<a class="btn" href="#historia">Volver a la línea de tiempo</a>${nn?`<a class="btn pri" href="#epoca-${nn.id}">${esc(nn.t)} →</a>`:''}</div></div></div>`}
+ return phead({crumbs:[['Historia','#historia'],e.t],eyebrow:LANES[e.ln]+' · '+e.y0+'–'+(e.y1>=2026?'hoy':e.y1),title:esc(e.t),lead:esc(e.p)})+`<div class="band"><div class="wrap narrow"><div class="prose big"><p>${esc(e.d)}</p></div>${(X=>X?`<h3>La época</h3><div class="prose"><p>${esc(X.c)}</p></div><h3>Cómo nació</h3><div class="prose"><p>${esc(X.n)}</p></div>`:'')(ERAX[e.id])}<div class="how"><b>Lo que aportó a la armonía y al ritmo:</b> ${esc(e.a)}</div>${FB&&e.gx?`<h3>${UKE?'El ukelele':BASS?'El bajo':'La guitarra'} en esta época</h3><div class="prose"><p>${esc(e.gx)}</p></div>`:''}${ERAX[e.id]?`<h3>Lo que queda hoy</h3><div class="prose"><p>${esc(ERAX[e.id].q)}</p></div>`:''}<p class="mini">Se estudia sobre todo desde el nivel ${e.lv}.</p>${histLinks(e)}<div class="ctl">${pv?`<a class="btn" href="#epoca-${pv.id}">← ${esc(pv.t)}</a>`:''}<a class="btn" href="#historia">Volver a la línea de tiempo</a>${nn?`<a class="btn pri" href="#epoca-${nn.id}">${esc(nn.t)} →</a>`:''}</div></div></div>`}
 function guiaPage(g){const inL=g.lvs.includes(LEVEL);return phead({crumbs:[['Historia','#historia'],'Guía de escucha'],eyebrow:'Guía de escucha · '+esc(g.a),title:esc(g.t),lead:esc(g.w)})+`<div class="band"><div class="wrap narrow">${inL?'':`<div class="note">Esta guía es para los niveles ${g.lvs[0]} a ${g.lvs[g.lvs.length-1]}. <button class="btn sm" data-setlv="${g.lvs[0]}">Cambiar al nivel ${g.lvs[0]}</button></div>`}
  <p class="sub">Busca el disco en tu plataforma de música. Escucha cada tema una vez sin hacer nada más y otra vez fijándote en lo que dice la guía.</p><ol class="guia">${g.tr.map(([t,d])=>`<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>
- <div class="how"><b>Después de escuchar, ${GTR?'con la guitarra':BASS?'con el bajo':VOICE?'a cantar':'al piano'}:</b> ${esc(g.ex||'')}</div>${histLinks(g)}<div class="ctl"><button class="btn pri" id="guDone">${isDone('guia:'+g.id)?'✓ Escuchada':'Marcar como escuchada'}</button><a class="btn" href="#historia">Volver a las guías</a></div></div></div>`}
+ <div class="how"><b>Después de escuchar, ${UKE?'con el ukelele':GTR?'con la guitarra':BASS?'con el bajo':VOICE?'a cantar':'al piano'}:</b> ${esc(g.ex||'')}</div>${histLinks(g)}<div class="ctl"><button class="btn pri" id="guDone">${isDone('guia:'+g.id)?'✓ Escuchada':'Marcar como escuchada'}</button><a class="btn" href="#historia">Volver a las guías</a></div></div></div>`}
 RENDER.historia=a=>{const pg=$('#p-historia');stopSeq();if(a&&a.startsWith('t:')){const id=a.slice(2),e=ERAS.find(x=>x.id==id),g=GUIAS.find(x=>x.id==id);if(e){HTAB='tl';pg.innerHTML=eraPage(e)}else if(g){HTAB='gu';pg.innerHTML=guiaPage(g);$('#guDone').onclick=()=>{setDone('guia:'+g.id,!isDone('guia:'+g.id));RENDER.historia(a)}}else{location.hash='historia';return}scrollTo(0,0);return}
  pg.innerHTML=phead({crumbs:['Historia'],eyebrow:'Contexto',title:'Historia y escucha',lead:'De dónde viene cada recurso que estudias, los discos para escuchar con atención y los libros esenciales.'})+histHub();
  pg.querySelectorAll('[data-htab]').forEach(b=>b.onclick=()=>{HTAB=b.dataset.htab;store.set('tj-htab',HTAB);RENDER.historia('')})};
@@ -4576,10 +4580,10 @@ document.addEventListener('tj-level',()=>{if(RT.p=='historia')RENDER.historia(RT
 const API='/.netlify/functions/tj';
 const USX={user:store.get('tj-user',null),token:store.get('tj-tok',''),online:null,lastSync:store.get('tj-sync',0)};
 const NOSYNC=k=>!k.startsWith('tj-')||['tj-user','tj-tok','tj-admin','tj-sync','tj-time','tj-snd'].includes(k)||k.startsWith('tj-au:');
-const INSTN={piano:'Piano',guitar:'Guitarra',bass:'Bajo',voice:'Voz'};
-const INSTD={voice:'Canto: técnica vocal, solfeo, afinación con micrófono, scat y armonía vocal.',piano:'Teclado: voicings a dos manos, piano de cola y Rhodes.',guitar:'Diapasón: acordes con cuerdas, trastes y dedos; guitarra de jazz y de nylon.',bass:'Cuatro cuerdas: líneas caminantes, grooves de soul y funk; contrabajo y bajo eléctrico.'};
-const instFam=v=>v=='guitar'||v=='bass'||v=='voice'?v:v?'piano':null;
-const INSI={piano:'🎹',guitar:'🎸',bass:'𝄢',voice:'🎤'};
+const INSTN={piano:'Piano',guitar:'Guitarra',bass:'Bajo',voice:'Voz',ukulele:'Ukelele'};
+const INSTD={ukulele:'Cuatro cuerdas (G C E A): acordes abiertos y móviles, rasgueos, punteo y jazz en el ukelele.',voice:'Canto: técnica vocal, solfeo, afinación con micrófono, scat y armonía vocal.',piano:'Teclado: voicings a dos manos, piano de cola y Rhodes.',guitar:'Diapasón: acordes con cuerdas, trastes y dedos; guitarra de jazz y de nylon.',bass:'Cuatro cuerdas: líneas caminantes, grooves de soul y funk; contrabajo y bajo eléctrico.'};
+const instFam=v=>v=='guitar'||v=='bass'||v=='voice'||v=='ukulele'?v:v?'piano':null;
+const INSI={piano:'🎹',guitar:'🎸',bass:'𝄢',voice:'🎤',ukulele:'🪕'};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtT=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
 const capN=v=>v.trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
@@ -4677,7 +4681,7 @@ function dlCsv(rows,name){const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??
 function admUserProg(rec){const p=rec.prog;if(!p)return'';return`<h3>Progreso en ${rec.inst?INSTN[instFam(rec.inst)].toLowerCase():'su instrumento'}</h3><div class="apc big"><div class="aplv">${[0,1,2,3,4,5].map(i=>`<div title="Nivel ${i+1}: ${p.lv[i]??0} %"><i style="height:${p.lv[i]??0}%"></i><span>${i+1} · ${p.lv[i]??0}%</span></div>`).join('')}</div><div class="apsec">${PSECS.map(n=>{const a=p.sec[n];const v=a&&a[1]?Math.round(a[0]/a[1]*100):0;return`<div><span>${esc(n)}</span><b><i style="width:${v}%"></i></b><em>${a?a[0]+' de '+a[1]:'—'}</em></div>`}).join('')}</div></div>`}
 function admVisits(rec){const V=(rec.visits||[]).slice().sort((a,b)=>b.start-a.start).slice(0,30);return`<h3>Últimos ingresos</h3>${V.length?`<div class="tw"><table class="admt"><thead><tr><th>Fecha</th><th>Ingresó</th><th>Salió</th><th>Tiempo activo</th><th>Instrumento</th></tr></thead><tbody>${V.map(v=>`<tr><td>${fd(v.start)}</td><td>${fh(v.start)}</td><td>${fh(v.end)}</td><td>${fmtT(v.act)}</td><td>${esc(INSTN[instFam(v.inst||rec.inst)]||'')}</td></tr>`).join('')}</tbody></table></div><p class="mini">La salida es el último momento en que estuvo activo en el taller. Todos los ingresos se descargan con «Descargar registro de ingresos» en el panel.</p>`:'<p class="sub">Todavía no hay ingresos registrados (se registran desde esta versión).</p>'}`}
 /* panel visual: cómo va cada estudiante en su instrumento */
-function admPanel(R,ago){const fams=['piano','guitar','bass','voice'],byI=f=>R.filter(u=>instFam(u.inst)==f),avg=a=>a.length?Math.round(a.reduce((s,u)=>s+(u.pct||0),0)/a.length):0;
+function admPanel(R,ago){const fams=['piano','guitar','bass','voice','ukulele'],byI=f=>R.filter(u=>instFam(u.inst)==f),avg=a=>a.length?Math.round(a.reduce((s,u)=>s+(u.pct||0),0)/a.length):0;
  const card=u=>{const p=u.prog||{lv:[],sec:{}},f=instFam(u.inst),pc=u.pct||0;return`<a class="apc" href="#admin-${esc(u.id)}"><div class="apt"><span class="api">${INSI[f]||'·'}</span><b>${esc(u.name)}</b><span class="apr" style="--p:${pc}"><i>${pc}%</i></span></div>
   <div class="aplv">${[0,1,2,3,4,5].map(i=>`<div title="Nivel ${i+1}: ${p.lv[i]??0} %"><i style="height:${p.lv[i]??0}%"></i><span>${i+1}</span></div>`).join('')}</div>
   <div class="apsec">${PSECS.map(n=>{const a=p.sec[n];const v=a&&a[1]?Math.round(a[0]/a[1]*100):0;return`<div title="${esc(n)}: ${a?a[0]+' de '+a[1]:'—'}"><span>${esc(n)}</span><b><i style="width:${v}%"></i></b><em>${a?a[0]:0}</em></div>`}).join('')}</div>
@@ -4860,6 +4864,7 @@ const GA=[[/el piano de arriba/g,'el diapasón de arriba'],[/El piano de arriba/
 const HAND=[[/Izquierda: /g,'Cuerdas graves: '],[/Derecha: /g,'Cuerdas agudas: '],[/la mano izquierda/g,'el bajo'],[/La mano izquierda/g,'El bajo'],[/la mano derecha/g,'la voz de arriba'],[/La mano derecha/g,'La voz de arriba'],[/con la izquierda/g,'en las cuerdas graves'],[/con la derecha/g,'en las cuerdas agudas'],[/en la derecha/g,'en las cuerdas agudas'],[/en la izquierda/g,'en las cuerdas graves'],[/la derecha/g,'las cuerdas agudas'],[/la izquierda/g,'las cuerdas graves'],[/con el piano/g,'con la guitarra'],[/«Piano solo: bajo caminante»/g,'«Guitarra sola: bajo caminante»'],[/«Piano solo»/g,'«Guitarra sola»'],[/Piano solo/g,'Guitarra sola'],[/ las teclas/g,' las notas'],[/ teclas/g,' notas'],[/el pedal\b/g,'el sustain']];
 GR.stride.n='Guitarra sola: bajo y acordes alternados';GR.walkpiano.n='Guitarra sola: bajo caminante';
 const RYA=[[/Izquierda en los tiempos \(octavas\), derecha en los «y»: las manos se alternan\./g,'Bajo en los tiempos y acordes en los «y»: se alternan.'],[/octavas en la izquierda y acordes en el contratiempo con la derecha/g,'el bajo en los tiempos y acordes en el contratiempo'],[/El piano/g,'La guitarra'],[/el piano/g,'la guitarra'],[/vamp de piano/g,'vamp de guitarra'],[/del piano/g,'de la guitarra'],[/al piano/g,'a la guitarra']];
+if(UKE){[[/octavas en las cuerdas graves/g,"la raíz en la 3ª cuerda"],[/en las cuerdas graves/g,"en las cuerdas 3ª y 2ª"],[/en las cuerdas agudas/g,"en las cuerdas 2ª y 1ª"],[/guitarra de jazz moderna/g,'ukelele de jazz moderno'],[/guitarra de jazz/g,'ukelele de jazz'],[/guitarra solista/g,'ukelele solista'],[/guitarra gospel y soul/g,'ukelele gospel y soul'],[/Guitarra sola/g,'Ukelele solo'],[/guitarra sola/g,'ukelele solo'],[/de la guitarra/g,'del ukelele'],[/De la guitarra/g,'Del ukelele'],[/a la guitarra/g,'al ukelele'],[/en la guitarra/g,'en el ukelele'],[/En la guitarra/g,'En el ukelele'],[/con la guitarra/g,'con el ukelele'],[/la guitarra/g,'el ukelele'],[/La guitarra/g,'El ukelele'],[/una guitarra/g,'un ukelele'],[/guitarristas/g,'ukelelistas'],[/guitarrista/g,'ukelelista'],[/Guitarristas/g,'Ukelelistas'],[/Guitarra/g,'Ukelele'],[/guitarra/g,'ukelele'],[/la 6ª o la 5ª cuerda/g,'la 3ª o la 2ª cuerda'],[/en la 6ª o en la 5ª/g,'en la 3ª o en la 2ª'],[/cuerdas 4 a 1/g,'cuatro cuerdas'],[/cuerdas 5 a 2/g,'cuatro cuerdas'],[/Cuerdas graves: /g,'4ª y 3ª cuerda: '],[/Cuerdas agudas: /g,'2ª y 1ª cuerda: '],[/con púa/g,'con el índice'],[/la púa/g,'el índice'],[/púa alternada/g,'índice y pulgar alternados'],[/Púa alternada/g,'Índice y pulgar alternados']].forEach(x=>GA.push(x))}
 const gaStr=(s,R)=>{if(typeof s!='string')return s;let o=s;(R||GA).forEach(([a,b])=>{o=o.replace(a,b)});return o};
 RHY.forEach(r=>Object.keys(r).forEach(k=>{if(typeof r[k]=='string'&&!['id','g'].includes(k))r[k]=gaStr(gaStr(gaStr(r[k],RYA),HAND))}));
 LEVELS.forEach(L=>{['d','t','sub'].forEach(k=>{if(typeof L[k]=='string')L[k]=gaStr(L[k])});L.les.forEach(x=>{x.p=x.p.map(p=>gaStr(gaStr(p,HAND)))})});
@@ -5557,12 +5562,136 @@ document.addEventListener('DOMContentLoaded',()=>vAdapt(document.body));setTimeo
 let vaT=null,vaQ=new Set();new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes&&m.addedNodes.forEach(n=>vaQ.add(n.nodeType==3?n.parentElement:n)));if(!vaT)vaT=setTimeout(()=>{vaT=null;const q=[...vaQ];vaQ.clear();q.forEach(vAdapt)},25)}).observe(document.body,{childList:true,subtree:true});
 }
 
+/* ================= UKELELE: CONTENIDO =================
+   Ukelele de concierto o tenor, afinación estándar G C E A con la 4ª cuerda aguda (reentrante).
+   Reemplaza el contenido propio de la guitarra: técnica, maestros, frases, temas de voicings, lecciones, guías e historia. */
+if(UKE){
+const rep=(x,n)=>Array(n).fill(x);
+/* ---------- líneas de técnica (en el registro del ukelele: de C4 a C6) ---------- */
+const ucrom=()=>{const a=[];for(let s=0;s<4;s++)for(let f=1;f<=4;f++)a.push(GSTR[s]+f);for(let s=3;s>=0;s--)for(let f=4;f>=1;f--)a.push(GSTR[s]+f);return a};
+const upd=(a,end)=>a.concat(a.slice(0,-1).reverse(),[[end==null?a[0]:end,4]]);
+const uMay=()=>upd([60,62,64,65,67,69,71,72,74,76]);
+const uPen=()=>upd([69,72,74,76,79,81],69);
+const uBlu=()=>upd([60,63,65,66,67,70,72,75]);
+const uDor=()=>upd([62,64,65,67,69,71,72,74,76]);
+const uMel=()=>upd([60,62,63,65,67,69,71,72,74,75]);
+const uArp=()=>{const ch=[[60,64,67,71],[62,65,69,72],[64,67,71,74],[65,69,72,76],[67,71,74,77],[69,72,76,79],[71,74,77,81],[72,76,79,83]],a=[];ch.forEach(x=>a.push(...x));return a.concat([[84,4]])};
+const uBeb=()=>[79,77,76,74,72,71,70,69,67,71,74,77,76,74,[72,4]];
+const uEnc=()=>[65,63,[64,2],69,66,[67,2],72,70,[71,2],74,71,[72,4]];
+const uLeg=()=>{const a=[];[[64,65,67],[65,67,69],[67,69,71],[69,71,72],[71,72,74]].forEach(t=>a.push([t[0],1,.5],[t[1],1,.3],[t[2],1,.3],[t[1],1,.3]));a.push([72,4]);return a};
+const uCamp=()=>upd([60,62,64,65,67,69,71,72]);
+/* p-i-m-a: pulgar en la 4ª cuerda (G aguda) y dedos en 3ª, 2ª y 1ª, sobre C – Am – F – G7 en primera posición */
+const uPima=()=>{const sh=[[67,60,64,72],[69,60,64,69],[69,60,65,69],[67,62,65,71]],a=[];sh.forEach(v=>[1,0,2,3,2,0,1,0].forEach(i=>a.push(v[i])));return a};
+const TECU=[
+/* ---- afinación y mano izquierda ---- */
+{id:'ucrom',lv:1,g:'Mano izquierda',t:'Ejercicio cromático 1-2-3-4',tg:110,d:'Un dedo por traste: trastes 1, 2, 3 y 4 en cada cuerda, de la 4ª (G) a la 1ª (A) y de vuelta. Da independencia a los cuatro dedos y fija la idea de «posición».',how:'Dedo 1 en el traste 1, dedo 2 en el 2, y así. Pulgar detrás del mástil, a la altura del dedo 2. Pulsa con la yema, cerca del traste, y no levantes el dedo anterior hasta que suene el siguiente.',c:rep(['C',4],8),n:ucrom},
+{id:'umayor',lv:1,g:'Mano izquierda',t:'Escala de Do mayor en primera posición',tg:110,d:'La escala de Do mayor desde la 3ª cuerda al aire (C) hasta la 1ª cuerda. En el ukelele la 4ª cuerda (G) es aguda: la escala empieza en la 3ª, la nota más grave del instrumento.',how:'3ª cuerda: C al aire, D en el traste 2. 2ª cuerda: E al aire, F en el 1, G en el 3. 1ª cuerda: A al aire, B en el 2, C en el 3. Dedo 1 para el traste 1, dedo 2 para el 2, dedo 3 para el 3.',c:rep(['Cmaj7',4],5),n:uMay},
+{id:'upenta',lv:1,g:'Mano izquierda',t:'Pentatónica menor de La en el mástil',tg:120,d:'La pentatónica de La menor (A C D E G): la escala del blues, del rock y del soul. Dos notas por cuerda, en una sola posición.',how:'Empieza en la 1ª cuerda al aire (A) y súbela por el mástil. Repite cada nota con el índice y el pulgar alternados. Después prueba deslizar el dedo 3 de un traste al siguiente: el «slide» del blues.',c:[['A7',4],['D7',4],['A7',8]],st:'shuffle',n:uPen},
+{id:'uacordes',lv:1,g:'Acordes y comping',t:'Tus primeros acordes: C – Am – F – G7',tg:90,lh:1,d:'Los cuatro acordes de primera posición más tocados del ukelele: C (0003), Am (2000), F (2010) y G7 (0212). Con ellos se tocan cientos de canciones.',how:'Lleva la mano al acorde siguiente en el último tiempo del compás. Busca el dedo que no se mueve: el dedo 1 de F se queda en su lugar para G7. Rasguea con la uña del índice hacia abajo y la yema hacia arriba.',c:[['C@abierto',4],['Am@abierto',4],['F@abierto',4],['G7@abierto',4]],st:'rg_balada'},
+{id:'uleg',lv:2,g:'Mano izquierda',t:'Ligados: hammer-on y pull-off',tg:100,d:'Notas que suenan sin volver a pulsar la cuerda: el dedo «martilla» (hammer-on) o «tira» (pull-off). Dan fluidez y el sonido cantado del ukelele.',how:'Pulsa la primera nota con el índice de la mano derecha y las otras dos solo con la mano izquierda. El pull-off se hace tirando un poco de la cuerda hacia abajo al soltarla.',c:rep(['C6',4],6),n:uLeg},
+{id:'ucej',lv:2,g:'Mano izquierda',t:'La cejilla: B♭, Gm7, Cm7 y F7',tg:90,lh:1,d:'Formas cerradas con el dedo 1 sobre varias cuerdas. Son la puerta a los tonos con bemoles y a los acordes de jazz en cualquier lugar del mástil.',how:'Dedo 1 recto sobre las cuatro cuerdas, apoyado con el costado del dedo, cerca del traste. Pulgar detrás del mástil. Rasguea despacio y escucha que suene cada cuerda.',c:[['Bb@movil',4],['Gm7@movil',4],['Cm7@movil',4],['F7@movil',4]],st:'rg_balada'},
+{id:'umovil',lv:3,g:'Mano izquierda',t:'La escala mayor móvil (sin cuerdas al aire)',tg:120,d:'La escala de Re mayor sin cuerdas al aire: la misma forma sirve para cualquier tono moviéndola por el mástil. Es la base para improvisar en todos los tonos.',how:'Empieza con el dedo 2 en la 3ª cuerda, traste 2 (D). Un dedo por traste. Cuando la tengas, súbela un tono (Mi mayor) sin cambiar la digitación.',c:rep(['Dmaj7',4],5),n:()=>upd([62,64,66,67,69,71,73,74,76,78])},
+/* ---- mano derecha ---- */
+{id:'uisla',lv:1,g:'Mano derecha',t:'El rasgueo de la isla: ↓ ↓↑ ↑↓↑',tg:100,lh:1,d:'El rasgueo más conocido del ukelele («island strum»): abajo, abajo-arriba, arriba-abajo-arriba. La mano nunca para: baja en cada tiempo y sube en cada «y».',how:'Mueve la mano como un péndulo aunque no toques la cuerda: en el tercer tiempo la mano baja sin tocar. Uña del índice hacia abajo, yema hacia arriba, muñeca suelta.',c:[['C@abierto',4],['Am@abierto',4],['F@abierto',4],['G7@abierto',4]],st:'rg_isla'},
+{id:'uchunk',lv:2,g:'Mano derecha',t:'El «chunk»: el golpe apagado en el 2 y el 4',tg:110,lh:1,d:'En el 2 y el 4 la palma (o el canto de la mano) apaga las cuerdas en el mismo momento en que las rasguea: suena «chk», como una caja de batería. Es el ritmo del ukelele en el swing y en el reggae.',how:'Rasguea hacia abajo y en el mismo movimiento apoya el canto de la mano sobre las cuerdas. Los acordes en el 1 y el 3 suenan; en el 2 y el 4, solo el golpe.',c:[['C6@abierto',4],['A7@abierto',4],['Dm7@abierto',4],['G7@abierto',4]],st:'rg_chunk'},
+{id:'uswing',lv:2,g:'Mano derecha',t:'Cuatro por compás: el swing del ukelele',tg:140,lh:1,d:'Cuatro golpes cortos hacia abajo por compás, con el 2 y el 4 un poco más suaves: el acompañamiento de los ukelelistas de jazz de los años 20 y 30, como Cliff Edwards.',how:'Cada golpe corto: rasguea y afloja la mano izquierda enseguida. Pulsa con la uña del índice hacia abajo.',c:[['C6@movil',4],['A7@movil',4],['Dm7@movil',4],['G7@movil',4]],st:'rg_freddie'},
+{id:'upima',lv:2,g:'Mano derecha',t:'Punteo p-i-m-a: el pulgar en la 4ª cuerda',tg:90,d:'Arpegio con los dedos: pulgar (p) en la 4ª cuerda, índice (i) en la 3ª, medio (m) en la 2ª y anular (a) en la 1ª. Como la 4ª cuerda es aguda, el arpegio suena como un juego de campanas.',how:'Cada dedo tiene su cuerda: no los cambies. Apoya la mano sobre el ukelele y mueve solo los dedos. Deja sonar todas las notas.',c:[['C@abierto',4],['Am@abierto',4],['F@abierto',4],['G7@abierto',4]],st:'balada',n:uPima},
+{id:'ubossa',lv:3,g:'Mano derecha',t:'Bossa nova con el pulgar y los dedos',tg:120,lh:1,d:'El pulgar marca el pulso en la 3ª cuerda y los dedos pellizcan el acorde con el ritmo sincopado de la bossa: el patrón de João Gilberto adaptado a las cuatro cuerdas.',how:'El pulgar no se detiene: un golpe por tiempo. Los otros tres dedos tocan juntos las cuerdas 2 y 1 en las síncopas. Todo suave, cerca del final del mástil.',c:[['Dm7@jazz',4],['G7@jazz',4],['Cmaj7@jazz',8]],st:'rg_bossa'},
+{id:'uroll',lv:4,g:'Mano derecha',t:'El abanico (roll) de cuatro dedos',tg:80,lh:1,d:'Los dedos meñique, anular, medio e índice rasguean uno tras otro hacia abajo, muy rápido: el acorde suena como una ola. Es el adorno de los finales y de las baladas hawaianas.',how:'Cierra la mano y ábrela de golpe empezando por el meñique. Practica primero sobre las cuerdas al aire, despacio, hasta que los cuatro golpes suenen parejos.',c:[['Cmaj7@abierto',4],['Am7@abierto',4],['Dm7@abierto',4],['G7@abierto',4]],st:'rg_balada'},
+/* ---- acordes y comping ---- */
+{id:'urag',lv:2,g:'Acordes y comping',t:'C – A7 – D7 – G7: la progresión del ragtime',tg:110,lh:1,d:'Cada acorde es el dominante del siguiente (A7 va a D7, D7 a G7, G7 a C): la progresión de los años 20 que el ukelele hizo famosa, de «Has Anybody Seen My Gal?» a los temas de Cliff Edwards.',how:'Las cuatro formas abiertas: C (0003), A7 (0100), D7 (2020) y G7 (0212). Escucha cómo cada séptima «pide» el acorde siguiente.',c:[['C@abierto',4],['A7@abierto',4],['D7@abierto',4],['G7@abierto',4]],st:'rg_freddie'},
+{id:'uiivi',lv:2,g:'Acordes y comping',t:'ii – V – I con formas móviles',tg:110,lh:1,d:'Dm7 – G7 – Cmaj7 sin cuerdas al aire: la cadencia del jazz con formas que puedes llevar a cualquier tono. Cada acorde busca la forma más cercana a la anterior.',how:'Fíjate en qué dedos se quedan quietos: entre Dm7 y G7 cambian solo dos notas. Después lleva la progresión a B♭ y a F.',c:[['Dm7@movil',4],['G7@movil',4],['Cmaj7@movil',8]],st:'swing'},
+{id:'uguia',lv:3,g:'Acordes y comping',t:'Notas guía en las cuerdas 3, 2 y 1',tg:110,lh:1,d:'La 3ª y la 7ª de cada acorde (más una nota arriba) en las tres cuerdas graves del registro. Con tres notas el ukelele suena claro y deja espacio al bajo y a la voz.',how:'Escucha la nota que baja medio tono de un acorde al siguiente: la 7ª de Dm7 (C) baja a la 3ª de G7 (B).',c:[['Dm7@triada',4],['G7@triada',4],['Cmaj7@triada',8]],st:'swing'},
+{id:'ublues',lv:3,g:'Acordes y comping',t:'El blues de jazz en el ukelele',tg:120,lh:1,d:'Los doce compases del blues con séptimas en formas móviles y el turnaround I – VI – ii – V al final.',how:'Toca cuatro por compás. En los compases 9 y 10 (Gm7 – C7) aparece un ii – V dentro del blues.',c:[['F7@movil',4],['Bb7@movil',4],['F7@movil',4],['F7@movil',4],['Bb7@movil',4],['Bb7@movil',4],['F7@movil',4],['D7@movil',4],['Gm7@movil',4],['C7@movil',4],['F7@movil',2],['D7@movil',2],['Gm7@movil',2],['C7@movil',2]],st:'swing'},
+{id:'ujazz',lv:4,g:'Acordes y comping',t:'Voicings de jazz sin raíz: Dm9 – G13 – Cmaj9',tg:110,lh:1,d:'Con cuatro cuerdas, el ukelele de jazz deja la raíz al bajista y toca 3ª, 7ª y tensiones. Así sonaba Lyle Ritz en «How About Uke?».',how:'Escucha la 9ª y la 13ª arriba. Entre G13 y Cmaj9 cada dedo se mueve un traste como máximo.',c:[['Dm9@jazz',4],['G13@jazz',4],['Cmaj9@jazz',8]],st:'swing'},
+{id:'ucmel',lv:5,g:'Acordes y comping',t:'Chord melody: la melodía en la 1ª cuerda',tg:90,lh:1,d:'La melodía en la cuerda más aguda y el acorde debajo, todo a la vez: la técnica de Lyle Ritz, Ohta-San y Jake Shimabukuro para tocar el ukelele solo.',how:'Elige la forma del acorde que tiene la nota de la melodía en la 1ª cuerda. Las notas de paso se tocan solas, sin acorde.',c:[['Cmaj7@jazz',4],['A7@jazz',4],['Dm7@jazz',4],['G7@jazz',4]],st:'balada'},
+{id:'ualt',lv:5,g:'Acordes y comping',t:'Dominantes alterados: G7alt a Cmaj7',tg:100,lh:1,d:'En el ukelele el dominante alterado se toca sin raíz: 3ª, 7ª y dos tensiones (♭9, ♯9, ♭13). Resuelve medio tono a las notas de Cmaj7.',how:'Escucha cómo la ♭13 (E♭) baja a la 9ª (D) y la ♭9 (A♭) baja a la 5ª (G).',c:[['G7alt@jazz',4],['Cmaj7@jazz',4],['G7alt@jazz',4],['Cmaj7@jazz',4]],st:'swing'},
+{id:'urhythm',lv:6,g:'Acordes y comping',t:'Rhythm changes en el ukelele',tg:150,lh:1,d:'La progresión de «I Got Rhythm» (I – vi – ii – V y el puente de dominantes): el examen de comping de cualquier músico de jazz, a tempo rápido y con formas móviles.',how:'Dos acordes por compás. Usa la forma más cercana y no saltes por el mástil.',c:[['Bb@movil',2],['G7@movil',2],['Cm7@movil',2],['F7@movil',2],['Bb@movil',2],['G7@movil',2],['Cm7@movil',2],['F7@movil',2],['D7@movil',8],['G7@movil',8],['C7@movil',8],['F7@movil',8]],st:'swing'},
+/* ---- escalas y punteo ---- */
+{id:'uarp',lv:2,g:'Escalas y punteo',t:'Arpegios de séptima de la escala de Do',tg:110,d:'Las cuatro notas de cada acorde de la tonalidad (Cmaj7, Dm7, Em7…), subiendo: tocar los acordes como melodía es el primer vocabulario del jazz.',how:'Cada arpegio en la posición más cercana. Di el nombre del acorde al empezar cada grupo.',c:[['Cmaj7',4],['Dm7',4],['Em7',4],['Fmaj7',4],['G7',4],['Am7',4],['Bm7b5',4],['Cmaj7',4],['Cmaj7',2]],n:uArp},
+{id:'ublu',lv:2,g:'Escalas y punteo',t:'La escala de blues',tg:110,d:'La pentatónica menor con la blue note (C E♭ F G♭ G B♭): el color del blues sobre C7 y F7.',how:'La blue note (G♭) pasa rápido hacia la 5ª. Toca con el índice y el pulgar alternados.',c:[['C7',4],['F7',4],['C7',8]],st:'shuffle',n:uBlu},
+{id:'udor',lv:3,g:'Escalas y punteo',t:'El modo dórico sobre Dm7',tg:120,d:'D dórico (las notas de Do mayor desde Re): el sonido menor del jazz modal y del funk.',how:'Acentúa la 6ª mayor (B): es la nota que diferencia al dórico de la menor natural.',c:rep(['Dm7',4],5),st:'swing',n:uDor},
+{id:'ucamp',lv:4,g:'Escalas y punteo',t:'Campanella: escalas que suenan como campanas',tg:90,d:'Con la 4ª cuerda aguda, notas seguidas de la escala pueden caer en cuerdas distintas y sonar a la vez, como campanas. Es la técnica de John King para tocar a Bach en el ukelele.',how:'Usa todas las cuerdas al aire que puedas (G y A al aire) y deja sonar cada nota mientras tocas la siguiente.',c:rep(['C',4],5),st:'balada',n:uCamp},
+{id:'ubeb',lv:5,g:'Escalas y punteo',t:'La escala bebop sobre G7',tg:130,d:'La escala mixolidia con una nota de paso entre la ♭7 y la raíz: así las notas del acorde caen en los tiempos fuertes.',how:'Baja desde G: G F E D C B B♭ A. Escucha que G, F, D y B caen en los tiempos.',c:[['G7',4],['G7',4],['Cmaj7',4],['Cmaj7',4]],st:'swing',n:uBeb},
+{id:'uenc',lv:5,g:'Escalas y punteo',t:'Enclosures: rodear las notas del acorde',tg:120,d:'La nota de arriba (de la escala) y la de abajo (medio tono) rodean a cada nota de Cmaj7: el gesto típico del bebop.',how:'La nota objetivo cae en el tiempo. Practica primero cada enclosure por separado.',c:rep(['Cmaj7',4],4),st:'swing',n:uEnc},
+{id:'umel',lv:5,g:'Escalas y punteo',t:'La menor melódica sobre CmMaj7',tg:110,d:'C menor melódica (C D E♭ F G A B): la escala madre de la armonía moderna del jazz (lidio dominante, alterada…).',how:'Escucha la 6ª y la 7ª mayores sobre el acorde menor: es el color de «Footprints» y del jazz modal.',c:rep(['CmMaj7',4],5),st:'swing',n:uMel}];
+TEC.splice(0,TEC.length,...TECU);
+/* ---------- maestros del ukelele ---------- */
+const MAESU=[
+{id:'ernest-kaai',n:'Ernest Kaʻai',y:'1881–1962',gen:'jazz',lv:1,lead:'El primer virtuoso del ukelele hawaiano.',d:'Músico de Honolulu que llevó el ukelele de instrumento de acompañamiento a instrumento solista. Publicó uno de los primeros métodos del instrumento y recorrió el Pacífico con su orquesta hawaiana.',rec:['Melodía y acordes a la vez','Rasgueos con varios dedos','El ukelele como instrumento solista'],esc:['Sus métodos para ukelele (desde 1906)'],prog:['blues12'],tec:['uacordes','upima','uroll'],ry:['balada','vals']},
+{id:'may-singhi-breen',n:'May Singhi Breen',y:'1895–1970',gen:'jazz',lv:1,lead:'«The Ukulele Lady»: llevó el ukelele a la radio y a las partituras.',d:'Ukelelista de Nueva York, estrella de la radio en los años 20. Convenció a las editoriales de incluir los diagramas de acordes de ukelele en las partituras de canciones populares, una costumbre que todavía existe.',rec:['Acompañar canciones con acordes de primera posición','Leer diagramas de acordes','Cuatro por compás'],esc:['Arreglos para ukelele en partituras de los años 20'],prog:['blues12'],tec:['uacordes','uisla','urag'],ry:['swing8','pulso']},
+{id:'cliff-edwards',n:'Cliff Edwards',y:'1895–1971',gen:'jazz',lv:1,lead:'«Ukulele Ike»: el cantante y ukelelista de los años 20.',d:'Cantante y ukelelista estadounidense, una de las estrellas de los años 20. Cantó «Singin\' in the Rain» en la película The Hollywood Revue of 1929 y fue la voz de Pepito Grillo en Pinocho (1940), donde cantó «When You Wish Upon a Star». Acompañaba con un ukelele de swing y hacía scat con la voz.',rec:['Swing de cuatro por compás','Acordes de 7ª y disminuidos de paso','Cantar y acompañarse'],esc:['Singin\' in the Rain (1929)','When You Wish Upon a Star (1940)'],prog:['rhythm','blues12'],tec:['uswing','urag','uchunk'],ry:['swing8','charleston']},
+{id:'roy-smeck',n:'Roy Smeck',y:'1900–1994',gen:'jazz',lv:2,lead:'«El mago de las cuerdas»: el virtuoso del ukelele en el vodevil.',d:'Músico de Nueva York que tocaba ukelele, banjo, guitarra y guitarra hawaiana. Apareció en uno de los primeros cortometrajes sonoros de Vitaphone (1926) y fue famoso por sus rasgueos rápidos y sus trucos de escenario.',rec:['Rasgueos rápidos y redobles','El abanico de cuatro dedos','Ritmo de ragtime'],esc:['Cortometraje de Vitaphone (1926)'],prog:['rhythm'],tec:['uroll','uswing','urag'],ry:['swing8','charleston']},
+{id:'george-formby',n:'George Formby',y:'1904–1961',gen:'jazz',lv:2,lead:'El ukelele-banjo y el rasgueo dividido de Inglaterra.',d:'Cantante y actor inglés, estrella del cine de los años 30 y 40. Tocaba el banjolele (ukelele con caja de banjo) con un rasgueo rápido y dividido (split stroke) que hoy estudian los ukelelistas de todo el mundo.',rec:['El rasgueo dividido (split stroke)','Ritmo de swing rápido','Acordes de 7ª y 9ª'],esc:['When I\'m Cleaning Windows (1936)','Leaning on a Lamp-post (1937)'],prog:['rhythm'],tec:['uswing','uchunk','uroll'],ry:['swing8','dosycuatro']},
+{id:'eddie-kamae',n:'Eddie Kamae',y:'1927–2017',gen:'jazz',lv:2,lead:'El ukelele solista de los Sons of Hawaii.',d:'Ukelelista de Honolulu que desarrolló un estilo de melodía con acordes y punteo, y fundó los Sons of Hawaii en 1960. Dedicó su vida a recuperar la música tradicional hawaiana.',rec:['Melodía y acordes a la vez','Punteo con los dedos','Música tradicional hawaiana'],esc:['Grabaciones con los Sons of Hawaii (desde 1960)'],prog:['iivi'],tec:['upima','ucmel','ucamp'],ry:['balada','vals']},
+{id:'bill-tapia',n:'Bill Tapia',y:'1908–2011',gen:'jazz',lv:3,lead:'El swing del ukelele durante casi un siglo.',d:'Músico hawaiano que tocó ukelele y guitarra en orquestas de jazz y de música hawaiana desde los años 20. Siguió tocando swing en el ukelele pasados los cien años y se convirtió en un símbolo del ukelele de jazz.',rec:['Swing y estándares de jazz','Acordes de 6ª, 7ª y 9ª','Melodía con acordes'],esc:['Tropical Swing (2004)'],prog:['iivi','rhythm'],tec:['uiivi','uswing','ujazz'],ry:['swing8','twofeel']},
+{id:'lyle-ritz',n:'Lyle Ritz',y:'1930–2017',gen:'jazz',lv:3,lead:'El pionero del ukelele de jazz.',d:'Ukelelista y contrabajista estadounidense. Grabó «How About Uke?» (1958) para el sello Verve, el primer disco de jazz con el ukelele como instrumento principal, y después «50th State Jazz» (1959). Usaba voicings de jazz de cuatro notas y tocaba la melodía con acordes. Como bajista fue músico de sesión en Los Ángeles.',rec:['Voicings de jazz de cuatro notas','Chord melody de estándares','Acordes sin raíz con tensiones'],esc:['How About Uke? (1958)','50th State Jazz (1959)'],prog:['iivi','rhythm','autumn'],tec:['ujazz','ucmel','uiivi'],ry:['swing8','balada']},
+{id:'ohta-san',n:'Herb Ohta (Ohta-San)',y:'1934',gen:'jazz',lv:3,lead:'El virtuoso hawaiano del ukelele melódico y jazzístico.',d:'Ukelelista de Hawái, alumno de Eddie Kamae, con decenas de discos de música hawaiana, jazz y música popular. Su «Song for Anna» (1974) fue un éxito internacional. Es famoso por su sonido limpio y su melodía con acordes.',rec:['Melodía con acordes','Sonido limpio y cantado','Estándares de jazz y bossa nova'],esc:['Song for Anna (1974)'],prog:['iivi','bossa'],tec:['ucmel','ubossa','ujazz'],ry:['bossa','balada']},
+{id:'iz',n:'Israel Kamakawiwoʻole (IZ)',y:'1959–1997',gen:'soul',lv:1,lead:'La voz y el ukelele de «Somewhere Over the Rainbow».',d:'Cantante hawaiano. Su versión de «Over the Rainbow / What a Wonderful World», grabada con voz y ukelele y publicada en el disco Facing Future (1993), se volvió una de las grabaciones de ukelele más escuchadas del mundo.',rec:['Rasgueo suave y constante','Acompañar la voz con pocos acordes','Primera posición'],esc:['Facing Future (1993)'],prog:['pop4'],tec:['uacordes','uisla','upima'],ry:['pop8','balada']},
+{id:'john-king',n:'John King',y:'1953–2009',gen:'jazz',lv:5,lead:'El ukelele clásico y la técnica campanella.',d:'Ukelelista estadounidense que llevó al ukelele la música de Bach y de los compositores clásicos con la técnica campanella: notas de la escala en cuerdas distintas que suenan juntas, como campanas, gracias a la 4ª cuerda aguda.',rec:['Campanella','Punteo con los dedos','Arreglos clásicos para ukelele'],esc:['Arreglos de Bach en estilo campanella'],prog:['iivi'],tec:['ucamp','upima','uleg'],ry:['balada','vals']},
+{id:'jake-shimabukuro',n:'Jake Shimabukuro',y:'1976',gen:'jazz',lv:4,lead:'El ukelele moderno: virtuosismo, rock y jazz.',d:'Ukelelista de Honolulu. Su versión de «While My Guitar Gently Weeps» de George Harrison, publicada en internet en 2006, llevó el ukelele a millones de personas. Mezcla rasgueos explosivos, punteo rápido, jazz, rock y música hawaiana.',rec:['Rasgueos rápidos y dinámicos','Punteo con escalas y arpegios','Melodía con acordes en todo el mástil'],esc:['Gently Weeps (2006)'],prog:['iivi','minblues'],tec:['uroll','ucmel','ubeb'],ry:['funk16','balada']},
+{id:'james-hill',n:'James Hill',y:'1980',gen:'jazz',lv:4,lead:'El ukelele como instrumento completo: ritmo, melodía y armonía.',d:'Ukelelista canadiense, formado en el programa «Ukulele in the Classroom» de las escuelas de Canadá, del que luego fue coautor. Toca melodía, bajo y acordes a la vez, y usa el ukelele también como percusión.',rec:['Melodía, bajo y acordes a la vez','Técnicas percusivas','Arreglos de estándares'],esc:['Ukulele in the Classroom (método)'],prog:['iivi','blues12'],tec:['ucmel','uchunk','upima'],ry:['swing8','funk16']}];
+const progOK=new Set(PROGS.map(p=>p.id)),tecOK=new Set(TECU.map(x=>x.id).concat(['uafina','unotas','grasg'])),ryOK=new Set(RHY.map(r=>r.id));
+MAESU.forEach(m=>{m.prog=m.prog.filter(x=>progOK.has(x));m.tec=m.tec.filter(x=>tecOK.has(x));m.ry=m.ry.filter(x=>ryOK.has(x))});
+const oldMS=new Set(Object.keys(MSN));
+MAESTROS.splice(0,MAESTROS.length,...MAESU);Object.keys(MSN).forEach(k=>delete MSN[k]);MAESU.forEach(m=>MSN[m.id]=m);
+/* ---------- frases: las de guitarristas salen; entran frases del ukelele ---------- */
+for(let i=LICKS.length-1;i>=0;i--){if(LICKS[i].art&&oldMS.has(LICKS[i].art))LICKS.splice(i,1)}
+LICKS.forEach(L=>{if(L.art&&!MSN[L.art])delete L.art});
+LICKS.push(
+{lv:1,gen:'jazz',art:'cliff-edwards',t:'Swing de los años 20 en la 1ª cuerda',g:'Ritmo',c:[['C6',4],['A7',4],['D7',4],['G7',4]],n:[76,76,[76,2],79,[76,3],73,73,[73,2],76,[73,3],78,78,[78,2],81,[78,3],77,76,74,71,[72,4]],d:'Una nota repetida con acentos y la 3ª de cada dominante (C♯ en A7, F♯ en D7): el swing alegre de Cliff Edwards. Toda la frase cabe en la 1ª y la 2ª cuerda.'},
+{lv:2,gen:'jazz',art:'roy-smeck',t:'Tresillos de ragtime',g:'Arpegios',c:[['C',4],['A7',4],['D7',4],['G7',4]],n:[72,67,64,72,67,64,[72,2],73,69,64,73,69,64,[73,2],74,69,66,74,69,66,[74,2],71,67,65,71,67,65,[71,2]],d:'Las notas del acorde agrupadas de tres en tres sobre un compás de cuatro: el «redoble» de los virtuosos del vodevil como Roy Smeck. Cada grupo cae en otro lugar del compás.'},
+{lv:3,gen:'jazz',art:'lyle-ritz',t:'Línea de Lyle Ritz en un ii – V – I',g:'Notas guía',c:[['Dm7',4],['G7',4],['Cmaj7',8]],n:[69,72,74,77,[76,2],74,72,[71,2],74,77,79,[76,2],74,71,[72,4],[76,4],[79,8]],d:'Arpegio de Dm7, la 7ª (C) que baja a la 3ª de G7 (B) y llegada a la 3ª de Cmaj7: el jazz cool y melódico de «How About Uke?».'},
+{lv:3,gen:'jazz',art:'ohta-san',t:'Melodía con la 9ª, al estilo de Ohta-San',g:'Frases cortas',c:[['Fmaj7',4],['Em7',4],['Dm7',4],['G7',4]],n:[[79,3],77,[76,2],[72,2],[74,3],72,[71,2],[67,2],[76,3],74,[72,2],[69,2],[74,4],[71,4]],d:'Notas largas que caen en la 9ª y en la 3ª de cada acorde: una melodía limpia y cantada, como las de Herb Ohta.'},
+{lv:4,gen:'jazz',art:'jake-shimabukuro',t:'Pentatónica rápida en tresillos',g:'Pentatónicas',c:[['Am7',8]],n:[81,79,76,79,76,74,76,74,72,74,72,69,[72,2],[74,2],[76,4]],d:'La pentatónica de La menor bajando en grupos de tres: un recurso de los solos rápidos de Jake Shimabukuro. Usa ligados para que suene fluido.'},
+{lv:5,gen:'jazz',art:'john-king',t:'Campanella sobre Cmaj7',g:'Arpegios',c:[['Cmaj7',4],['Fmaj7',4]],n:[67,71,72,76,79,76,72,71,69,72,76,77,81,77,76,72],d:'Notas de la escala en cuerdas distintas, dejadas sonar: con la 4ª cuerda aguda el arpegio se convierte en un acorde que suena como campanas.'});
+LICKS.forEach(L=>{L.gen=L.gen||'jazz';L.lvs=L.lvs||[L.lv,Math.min(6,L.lv+1)]});
+/* en el ukelele las frases van de C4 hacia arriba */
+LICKS.forEach(L=>{const ms=L.n.map(x=>Array.isArray(x)?x[0]:x).filter(m=>m>0);if(!ms.length)return;let k=0;while(Math.min(...ms)+k<60)k+=12;if(k)L.n=L.n.map(x=>Array.isArray(x)?[x[0]>0?x[0]+k:0,...x.slice(1)]:x>0?x+k:x)});
+/* ---------- temas de voicings del ukelele ---------- */
+Object.keys(VTOP).forEach(k=>{delete VTOP[k];delete CTLV[k]});
+Object.assign(VTOP,{
+ 'u-abierto':{t:'Acordes de primera posición',modes:['abierto'],ex:'C Am F G7',d:'Los acordes con cuerdas al aire: C (0003), Am (2000), F (2010), G7 (0212), C7 (0001), Dm (2210). Son la base para acompañar canciones y para entender dónde está cada nota del acorde en las cuatro cuerdas.'},
+ 'u-movil':{t:'Formas móviles: un acorde en todo el mástil',modes:['movil'],ex:'Bb Gm7 Cm7 F7',d:'Formas sin cuerdas al aire: la misma forma, movida por el mástil, da el acorde en cualquier tono. Con cuatro o cinco formas por tipo de acorde tocas cualquier progresión cerca de donde está la mano.'},
+ 'u-triada':{t:'Tríadas y notas guía en las cuerdas 3 a 1',modes:['triada'],ex:'Dm7 G7 Cmaj7 Cmaj7',d:'Tres notas en las cuerdas 3, 2 y 1: tríadas en sus inversiones o la 3ª y la 7ª de cada acorde. Suenan claras, dejan espacio al bajo y a la voz, y muestran la conducción de voces nota por nota.'},
+ 'u-jazz':{t:'Voicings de jazz sin raíz',modes:['jazz'],ex:'Dm9 G13 Cmaj9 Cmaj9',d:'En cuatro cuerdas no caben la raíz, la 3ª, la 5ª, la 7ª y las tensiones. El ukelele de jazz deja la raíz y la 5ª al bajista y toca 3ª, 7ª, 9ª y 13ª: el sonido de Lyle Ritz.'},
+ 'u-cmel':{t:'Chord melody: la melodía en la 1ª cuerda',modes:['jazz','movil'],ex:'Cmaj7 A7 Dm7 G7',d:'La melodía en la 1ª cuerda y el acorde debajo: elige para cada nota importante de la melodía la forma que la tiene arriba. Es como se toca el ukelele solo, de Eddie Kamae a Jake Shimabukuro.'}});
+Object.assign(CTLV,{'u-abierto':1,'u-movil':2,'u-triada':3,'u-jazz':4,'u-cmel':5});
+/* ---------- lecciones que en piano hablan de manos (ya adaptadas a la guitarra) ---------- */
+const LESU={
+ 'Voicings sin raíz en la guitarra':{t:'Voicings sin raíz en el ukelele',p:['Con cuatro cuerdas no se puede tocar todo: raíz, 3ª, 5ª, 7ª y las tensiones son cinco o seis notas. Con bajista, el ukelele deja la raíz y la 5ª y toca la 3ª, la 7ª y una o dos tensiones.','Para Dm9 – G13 – Cmaj9: F–C–E–A, F–B–E–A y E–B–D–G. Fíjate en las notas que se quedan quietas: así la mano casi no se mueve.','Es el sonido de Lyle Ritz en «How About Uke?» (1958): el ukelele como instrumento de jazz de verdad.'],ex:['Dm9@jazz G13@jazz Cmaj9@jazz']},
+ 'Tríadas sobre el dominante':{t:'Tríadas sobre el dominante en el ukelele',p:['Sobre un dominante, una tríada mayor en las cuerdas 3 a 1 da las tensiones: la tríada del II (D sobre C7) da 9, ♯11 y 13; la del ♭VI (A♭ sobre C7) da ♭13, raíz y ♯9.','El bajista toca la raíz y tú tocas la tríada arriba: es la forma más rápida de tocar dominantes alterados con formas que ya conoces.','Practícalo con la forma «Tríadas»: cambia solo la tríada mientras la raíz queda en el bajo.'],ex:['D/C@triada Ab/C@triada C7@movil F6@movil']},
+ 'Drop 2 y chord melody':{t:'Chord melody en el ukelele',p:['En el ukelele la melodía va en la 1ª cuerda (A) y el acorde en las otras tres. Para cada nota importante de la melodía se busca la forma del acorde que la tiene arriba; las notas de paso se tocan solas.','Como la 4ª cuerda (G) es aguda, a veces la nota más aguda del acorde está en la 4ª cuerda: escucha cuál suena arriba.','Es la técnica de Eddie Kamae, Ohta-San y Jake Shimabukuro para tocar el ukelele solo.'],ex:['Cmaj7@jazz A7@jazz Dm7@jazz G7@jazz']},
+ 'Guitarra sola: bajo caminante y acordes':{t:'Ukelele solo: ritmo, melodía y bajo',p:['Sin banda, el ukelele hace todo: el rasgueo da el ritmo, la 1ª cuerda la melodía y la 3ª cuerda (C, la más grave) una nota de bajo en el tiempo 1.','Empieza con el pulgar en la 3ª cuerda en el 1 y un rasgueo corto con el índice en el 2 y el 4: el «chunk». Después agrega la melodía arriba.','James Hill y Jake Shimabukuro usan este principio para arreglos completos de un solo ukelele.'],ex:['C6@abierto A7@abierto Dm7@abierto G7@abierto']},
+ 'Guitarra gospel y soul':{t:'Ukelele de soul y gospel',p:['En el soul y el gospel el ukelele toca tríadas en las cuerdas 3 a 1, deslizándolas de una inversión a otra, y rasgueos cortos en el 2 y el 4.','La cadencia «Amén» IV – iv – I suena muy bien en el ukelele: F – Fm – C en primera posición (2010 – 1013 – 0003).','Escucha a Israel Kamakawiwoʻole: pocos acordes, un rasgueo constante y la voz encima.'],ex:['C@triada F@triada Fm@triada C@triada']}};
+LEVELS.forEach(L=>L.les.forEach((x,i)=>{if(LESU[x.t])L.les[i]=LESU[x.t]}));
+/* ---------- guías de escucha del ukelele ---------- */
+for(let i=GUIAS.length-1;i>=0;i--)if(/^g-/.test(GUIAS[i].id))GUIAS.splice(i,1);
+GUIAS.push(
+ {id:'u-facing',lvs:[1,2,3],t:'Facing Future',a:'Israel Kamakawiwoʻole · 1993',w:'El disco hawaiano más vendido de la historia. La voz de IZ y su ukelele, casi siempre con un rasgueo suave y pocos acordes.',tr:[['Over the Rainbow / What a Wonderful World','Escucha el rasgueo: nunca se detiene y cambia de acorde en el primer tiempo.'],['Hawaiʻi \'78','La voz manda; el ukelele solo sostiene la armonía.']],ex:'Toca C – Em – F – C con el rasgueo de la isla y canta encima.'},
+ {id:'u-howabout',lvs:[3,4,5,6],t:'How About Uke?',a:'Lyle Ritz · 1958',w:'El primer disco de jazz con el ukelele como instrumento principal, para el sello Verve. Estándares con voicings de jazz de cuatro notas y melodía con acordes.',tr:[['Ritz Cracker','Un tema propio: escucha las líneas de una sola nota sobre la base de swing.'],['Los estándares del disco','Escucha cómo el ukelele sigue cada cambio de acorde con formas móviles, sin saltar por el mástil.']],ex:'Toca Dm9 – G13 – Cmaj9 con la forma «Voicings de jazz sin raíz».'},
+ {id:'u-gently',lvs:[4,5,6],t:'Gently Weeps',a:'Jake Shimabukuro · 2006',w:'El disco con la versión de «While My Guitar Gently Weeps» que llevó el ukelele a millones de personas. Ukelele solo, con melodía, acordes y rasgueos explosivos.',tr:[['While My Guitar Gently Weeps','Escucha cómo la melodía va en la 1ª cuerda y los acordes suenan debajo.'],['Los temas propios del disco','El ukelele como instrumento de concierto: dinámica, sostenido y punteo rápido.']],ex:'Toca una melodía conocida en la 1ª cuerda y agrégale el acorde debajo en las notas largas.'},
+ {id:'u-revue',lvs:[1,2,3],t:'Singin\' in the Rain (1929)',a:'Cliff Edwards',w:'Cliff Edwards cantó esta canción en The Hollywood Revue of 1929, años antes de la famosa película. Ukelele de swing, cuatro por compás, y voz con scat.',tr:[['Singin\' in the Rain','Escucha el ukelele marcando los cuatro tiempos con acordes de 7ª.']],ex:'Toca C – A7 – D7 – G7 con cuatro golpes por compás.'});
+/* ---------- el ukelele en la historia ---------- */
+const UHX={nola:'En 1879 llegaron a Honolulu inmigrantes de Madeira con el braguinha, una pequeña guitarra de cuatro cuerdas; los ebanistas Manuel Nunes, Augusto Dias y José do Espírito Santo construyeron allí los primeros ukeleles. En 1915 la Exposición Panamá-Pacífico de San Francisco hizo famoso el instrumento en todo Estados Unidos.',
+ armstrong:'En los años 20 el ukelele fue el instrumento de moda del jazz popular: Cliff Edwards («Ukulele Ike») y May Singhi Breen lo llevaron a la radio, al disco y a las partituras, que empezaron a incluir los diagramas de acordes de ukelele.',
+ stride:'En el vodevil, Roy Smeck tocaba el ukelele con rasgueos y trucos de virtuoso; en Inglaterra, George Formby hizo famoso el banjolele con su rasgueo dividido.',
+ swing:'Con las big bands el ukelele perdió el lugar del ritmo frente a la guitarra, pero siguió en la música hawaiana y en el cine.',
+ cool:'Lyle Ritz grabó «How About Uke?» (1958) y «50th State Jazz» (1959): el primer jazz moderno con el ukelele como instrumento principal, con voicings de cuatro notas.',
+ bossa:'Ohta-San y otros ukelelistas hawaianos llevaron la bossa nova y los estándares al ukelele con melodía y acordes.',
+ hoy:'Israel Kamakawiwoʻole (1993), Jake Shimabukuro (2006) y James Hill devolvieron el ukelele a todo el mundo; hoy es uno de los instrumentos más usados para aprender música.'};
+ERAS.forEach(e=>{delete e.gx});Object.keys(UHX).forEach(k=>{const e=ERAS.find(x=>x.id==k);if(e)e.gx=UHX[k]});
+}
+if(UKE){const fixCred=()=>{document.querySelectorAll('p').forEach(p=>{const h=p.innerHTML,i=h.search(/(Guitarras|Ukeleles): la de jazz/);if(i<0)return;const j=h.indexOf('Bajos:',i);if(j<0)return;
+ p.innerHTML=h.slice(0,i)+'Ukeleles: el de concierto son las muestras «Ukulele» de Francois W. Nel, grabadas cuerda por cuerda y traste por traste (CC0); el tenor es «FreePats Ukulele», un Flight Fireball tenor grabado por Mateusz Dąbrowski para FreePats (CC0). '+h.slice(j)})};
+ fixCred();setTimeout(fixCred,1500)}
+
 /* ================= GUITARRA =================
    El mismo taller sobre el diapasón: afinación estándar (E A D G B E), trastes 0–15.
    Cuerdas: índice 0 = 6ª (Mi grave) … 5 = 1ª (Mi agudo).
    Todo lo que en piano usa voice() aquí recibe un voicing de guitarra con cuerda, traste y dedo. */
 var GPOSset=function(){};
-const GSTR=BASS?[28,33,38,43]:[40,45,50,55,59,64],GSN=BASS?['4ª','3ª','2ª','1ª']:['6ª','5ª','4ª','3ª','2ª','1ª'],GFR=15,NS=GSTR.length;
+const GSTR=UKE?[67,60,64,69]:BASS?[28,33,38,43]:[40,45,50,55,59,64],GSN=UKE||BASS?['4ª','3ª','2ª','1ª']:['6ª','5ª','4ª','3ª','2ª','1ª'],GFR=15,NS=GSTR.length;
 const GVM=[['cejilla','Abiertos y con cejilla'],['triada','Tríadas (cuerdas 1 a 3)'],['shell','Shell 1-3-7 (raíz en 6ª o 5ª)'],['drop3','Drop 3 (raíz en 6ª o 5ª)'],['drop2','Drop 2 (cuerdas 1 a 4)'],['drop2b','Drop 2 (cuerdas 2 a 5)'],['sinraiz','Sin raíz con tensiones (cuerdas 1 a 4)'],['cuartas','En cuartas (So What)']];
 const GVMN=Object.fromEntries(GVM);
 const P2G={A:'sinraiz',B:'sinraiz',shell:'shell',cerrada:'cejilla',dos:'drop3',drop2:'drop2',us:'sinraiz',cuartas:'cuartas',block:'drop2',inv1:'triada',inv2:'triada'};
@@ -5649,7 +5778,7 @@ function fretSvg(notes,o={}){const f0=o.from??0,f1=o.to??GFR,a=Math.max(1,f0),n=
  for(let k=0;k<6;k++){const yy=yT+(yB-yT)*(.12+k*.16);g+=`<path d="M${padL} ${yy} C ${padL+(xE-padL)*.3} ${yy+(k%2?2:-2)}, ${padL+(xE-padL)*.7} ${yy+(k%2?-2:2)}, ${xE} ${yy}" stroke="#000" stroke-opacity=".12" stroke-width="1" fill="none" class="ggrain"/>`}
  const ir=Math.min(BASS?7:5.5,cw*.14,sh*.32);for(let f=a;f<=f1;f++){if(GINL.includes(f))g+=`<circle cx="${X(f)}" cy="${(Y((NS>>1)-1)+Y(NS>>1))/2}" r="${ir}" class="ginl" fill="url(#gPearl)"/>`;if(f==12)g+=`<circle cx="${X(f)}" cy="${NS==6?(Y(4)+Y(3))/2:(Y(NS-1)+Y(NS-2))/2}" r="${ir}" class="ginl" fill="url(#gPearl)"/><circle cx="${X(f)}" cy="${NS==6?(Y(1)+Y(2))/2:(Y(0)+Y(1))/2}" r="${ir}" class="ginl" fill="url(#gPearl)"/>`}
  for(let k=0;k<=n;k++){const x=padL+k*cw;if(k==0&&open)g+=`<rect x="${x-4}" y="${yT-1}" width="7" height="${yB-yT+2}" rx="1.5" fill="url(#gNut)" class="gnut2"/>`;else g+=`<rect x="${x-1.3}" y="${yT}" width="2.2" height="${yB-yT}" fill="url(#gFret)" class="gfr2"/>`}
- for(let s=0;s<NS;s++){const sw=BASS?1.7+s*0+(NS-1-s)*.85:.8+(NS-1-s)*.32,x0=open?padL-21:padL;g+=`<line x1="${x0}" y1="${Y(s)+sw*.6+.8}" x2="${xE}" y2="${Y(s)+sw*.6+.8}" stroke="#000" stroke-opacity=".35" stroke-width="${sw}" class="gsh"/><line x1="${x0}" y1="${Y(s)}" x2="${xE}" y2="${Y(s)}" class="gst2" stroke="${BASS?'#b3ab9a':'#c9c1ae'}" stroke-width="${sw}"/><line x1="${x0}" y1="${Y(s)-sw*.22}" x2="${xE}" y2="${Y(s)-sw*.22}" class="gst2" stroke="#fbf6ea" stroke-opacity=".75" stroke-width="${Math.max(.5,sw*.3)}"/>`;if(BASS&&sw>2)g+=`<line x1="${x0}" y1="${Y(s)}" x2="${xE}" y2="${Y(s)}" stroke="#000" stroke-opacity=".18" stroke-width="${sw}" stroke-dasharray="1 1.2" class="gwind"/>`;if(open&&o.names!==false)g+=`<text x="1.5" y="${Y(s)+3.5}" class="gsn">${['E','A','D','G','B','E'][BASS?s:s]}</text>`}
+ for(let s=0;s<NS;s++){const sw=UKE?[1.15,1.7,1.4,1.1][s]:BASS?1.7+s*0+(NS-1-s)*.85:.8+(NS-1-s)*.32,x0=open?padL-21:padL;g+=`<line x1="${x0}" y1="${Y(s)+sw*.6+.8}" x2="${xE}" y2="${Y(s)+sw*.6+.8}" stroke="#000" stroke-opacity=".35" stroke-width="${sw}" class="gsh"/><line x1="${x0}" y1="${Y(s)}" x2="${xE}" y2="${Y(s)}" class="gst2" stroke="${BASS?'#b3ab9a':'#c9c1ae'}" stroke-width="${sw}"/><line x1="${x0}" y1="${Y(s)-sw*.22}" x2="${xE}" y2="${Y(s)-sw*.22}" class="gst2" stroke="#fbf6ea" stroke-opacity=".75" stroke-width="${Math.max(.5,sw*.3)}"/>`;if(BASS&&sw>2)g+=`<line x1="${x0}" y1="${Y(s)}" x2="${xE}" y2="${Y(s)}" stroke="#000" stroke-opacity=".18" stroke-width="${sw}" stroke-dasharray="1 1.2" class="gwind"/>`;if(open&&o.names!==false)g+=`<text x="1.5" y="${Y(s)+3.5}" class="gsn">${(UKE?['G','C','E','A']:['E','A','D','G','B','E'])[s]}</text>`}
  for(let f=a;f<=f1;f++)if(GINL.includes(f)||f==12||f==a)g+=`<text x="${X(f)}" y="${H-4}" class="gfn">${f}</text>`;
  const r=Math.min(sh*.42,cw*.4,13);notes.forEach(nn=>{if(nn.f<f0||nn.f>f1)return;const x=X(nn.f),y=Y(nn.s),col=CC[nn.c]||CC.e;g+=`<g class="gdot${nn.dim?' dim':''}" data-m="${nn.m}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}"${nn.c=='q'?' stroke="#fff" stroke-width="1.5"':''}/>${nn.t!=null&&nn.c!='q'?`<text x="${x}" y="${y+4}" class="gdt">${nn.t}</text>`:''}${nn.fi?`<text x="${x+r*.95}" y="${y-r*.55}" class="gfi">${nn.fi}</text>`:''}</g>`});
  return`<svg class="gfb${o.cls?' '+o.cls:''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Diapasón">${g}</svg>`}
@@ -5665,6 +5794,41 @@ function chordBox(notes,c,o={}){const fr=notes.filter(n=>n.f>0).map(n=>n.f),mn=f
  return`<svg class="gcbx" viewBox="0 0 ${W} ${H+34}" role="img" aria-label="Diagrama del acorde ${p?esc(c):''}">${g}</svg>`}
 const gNotesFrom=(v,c)=>v.map(x=>({...x,c:cat(x.l||'1'),t:pretty((x.l||'').replace(/^1$/,'R'))}));
 function gNoteList(v,c){return v.slice().sort((a,b)=>a.s-b.s).map(n=>`<span><b>${gnm(n.m,c)}</b>${pretty((n.l||'').replace(/^1$/,'R'))}<em>${GSN[n.s]} · ${n.f==0?'al aire':'traste '+n.f}${n.fi?' · dedo '+n.fi:''}</em></span>`).join('')}
+/* ===================== UKELELE: acordes en 4 cuerdas con afinación reentrante (G C E A) =====================
+   La 4ª cuerda (G) es aguda: el acorde no se ordena de grave a agudo por cuerdas. Por eso los voicings se buscan
+   probando todas las posiciones de las 4 cuerdas dentro de una mano (4 trastes) y se elige la mejor según la forma. */
+if(UKE){
+ GVM.splice(0,GVM.length,['abierto','Primera posición (acordes abiertos)'],['movil','Formas móviles (sin cuerdas al aire)'],['jazz','Voicings de jazz sin raíz (3ª, 7ª y tensión)'],['triada','Tríadas y notas guía (cuerdas 3, 2 y 1)']);
+ Object.keys(GVMN).forEach(k=>delete GVMN[k]);GVM.forEach(([k,n])=>GVMN[k]=n);
+ Object.keys(P2G).forEach(k=>delete P2G[k]);Object.assign(P2G,{A:'jazz',B:'jazz',us:'jazz',shell:'triada',cerrada:'abierto',dos:'movil',drop2:'movil',block:'movil',cuartas:'jazz',inv1:'triada',inv2:'triada',cejilla:'abierto',drop3:'movil',drop2b:'movil',sinraiz:'jazz'});
+ Object.keys(GTXT).forEach(k=>delete GTXT[k]);Object.assign(GTXT,{abierto:'Los acordes de primera posición, con cuerdas al aire: los primeros que aprende todo ukelelista (C = 0003, G7 = 0212, Am = 2000). Suenan brillantes y son la base para acompañar canciones.',
+  movil:'Formas cerradas, sin cuerdas al aire: la misma forma sirve en cualquier tono moviéndola por el mástil. Es como se toca el jazz en el ukelele, al estilo de Lyle Ritz.',
+  jazz:'Sin raíz (la toca el bajista): 3ª, 7ª y una tensión (9ª o 13ª) en las cuatro cuerdas. Con solo cuatro cuerdas, quitar la raíz deja lugar para el color del jazz.',
+  triada:'Tres notas en las cuerdas 3, 2 y 1 (C, E y A): tríadas e inversiones, o las notas guía del acorde. Ligeras y claras para el comping y el soul.'});
+ if(!GVMN[gvm])gvm='movil';
+ const UVC=new Map();
+ gvoice0=function(p,mode){if(!GVMN[mode])mode=gmode(mode);if(!GVMN[mode])mode='movil';const L=glabs(p),F=L.f,has7=!!L.g7;
+  const pref=typeof GVC=='number'?Math.max(1,Math.min(10,GVC)):mode=='abierto'?0:5,key=p.r+'|'+p.q+'|'+mode+'|'+Math.round(pref);if(UVC.has(key))return UVC.get(key).map(x=>({...x}));
+  const pcOf=l=>md(p.r+lsem(l)),lab=new Map();F.forEach(l=>{if(!lab.has(pcOf(l)))lab.set(pcOf(l),l)});
+  const ext=[];if(mode=='jazz'){const dom=isDomQ(p.q),mi=isMin(p.q);if(!F.some(l=>/9$/.test(l))&&!/dim|b5|b9|#9|alt/.test(p.q))ext.push('9');if(dom&&!F.some(l=>/13$/.test(l))&&!/b13|#5|alt/.test(p.q))ext.push('13');if(mi&&!F.includes('11')&&/m7|m9/.test(p.q))ext.push('11')}
+  ext.forEach(l=>{if(!lab.has(pcOf(l)))lab.set(pcOf(l),l)});
+  const need=[];if(L.g3)need.push(pcOf(L.g3));if(has7)need.push(pcOf(L.g7));if(L.defT)need.push(pcOf(L.defT));
+  const root=md(p.r),rootReq=mode!='jazz'&&need.length<=3&&!(need.length==3&&mode=='triada');
+  const strs=mode=='triada'?[1,2,3]:[0,1,2,3];let best=null;
+  const cand=strs.map(s=>{const o=[];for(let f=0;f<=12;f++){const pc=md(GSTR[s]+f);if(lab.has(pc))o.push(f)}return o});
+  const rec=(i,acc)=>{if(i==strs.length){const fr=acc.filter(f=>f>0),mn=fr.length?Math.min(...fr):0,mx=fr.length?Math.max(...fr):0,span=mx-mn,op=acc.filter(f=>f==0).length;
+    if(span>3)return;if(mode!='abierto'&&op&&mx>0)return;if(mode=='abierto'&&mx>5)return;if(mode=='movil'&&op)return;
+    const pcs=acc.map((f,k)=>md(GSTR[strs[k]]+f)),set=new Set(pcs);if(need.some(n=>!set.has(n)))return;if(rootReq&&!set.has(root))return;
+    if(mode=='jazz'&&!(ext.some(l=>set.has(pcOf(l)))||L.defT))return;if(mode=='triada'&&!has7&&set.size<3)return;
+    const dup=pcs.length-set.size,cen=fr.length?fr.reduce((a,b)=>a+b,0)/fr.length:0;
+    let sc=Math.abs(cen-pref)*.55+span*.45+dup*(mode=='abierto'?.15:.9)-(mode=='abierto'?op*.35:0)+(set.has(root)?0:.35)+(mode=='jazz'&&set.has(root)?.6:0);
+    const fin=fr.length>1&&fr.filter(f=>f==mn).length>=2?1:0;sc+=fr.length-fin>4?3:0;
+    if(!best||sc<best.sc)best={sc,notes:acc.map((f,k)=>({s:strs[k],f,m:GSTR[strs[k]]+f,l:lab.get(md(GSTR[strs[k]]+f))||'1'}))};return}
+   cand[i].forEach(f=>{acc.push(f);rec(i+1,acc);acc.pop()})};rec(0,[]);
+  let out;if(best)out=best.notes;else if(mode=='abierto'||mode=='triada'){out=gvoice0(p,'movil');UVC.set(key,out);return out.map(x=>({...x}))}else if(mode=='movil'){out=gvoice0(p,'jazz');UVC.set(key,out);return out.map(x=>({...x}))}else{out=[{s:1,f:md(p.r-60),m:60+md(p.r-60),l:'1'}]}
+  out.em=mode;UVC.set(key,out);return out.map(x=>({...x}))};
+ GINL.splice(0,GINL.length,5,7,10,15,17,19);
+}
 /* ===================== solo en modo guitarra ===================== */
 if(FB){
  document.documentElement.classList.add(BASS?'bass':'gtr');document.documentElement.classList.add('fb');
@@ -5676,13 +5840,13 @@ if(FB){
     g.innerHTML='<option value="gjazz">Acompaña: guitarra de jazz</option><option value="rhodes">Acompaña: Rhodes</option><option value="none">Sin acompañamiento (solo bajo y batería)</option>';g.value=BCOMP.k;v.after(g);
     g.onchange=e=>{BCOMP.k=e.target.value;store.set('tj-bcomp',BCOMP.k);if(BCOMP.k!='none')loadSet(BCOMP.k)}}
    setTimeout(()=>{try{if(BCOMP.k!='none')loadSet(BCOMP.k)}catch(e){}},1500)}
-  if(v&&GTR){v.innerHTML=GVM.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');v.value=gvm;v.setAttribute('aria-label','Voicing de guitarra');
+  if(v&&GTR){v.innerHTML=GVM.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');v.value=gvm;v.setAttribute('aria-label',UKE?'Forma del acorde en el ukelele':'Voicing de guitarra');
    v.onchange=e=>{gvm=e.target.value;vm=gvm;store.set('tj-gvm',gvm);if(cur){show(cur.c,{...cur.o,mode:undefined});playCur()}}}
   if(v&&GTR&&!$('#gplay')){const g=document.createElement('select');g.id='gplay';g.setAttribute('aria-label','Forma de tocar el acorde');g.title='Cómo suena cada acorde: rasgueado con púa o arpegiado con los dedos';
-   g.innerHTML='<option value="rasg">Rasgueado (púa)</option><option value="arp">Arpegiado (dedos)</option>';g.value=GPLAY.m;v.after(g);
+   g.innerHTML=UKE?'<option value="rasg">Rasgueado (dedo índice)</option><option value="arp">Punteado (dedos)</option>':'<option value="rasg">Rasgueado (púa)</option><option value="arp">Arpegiado (dedos)</option>';g.value=GPLAY.m;v.after(g);
    g.onchange=e=>{GPLAY.m=e.target.value=='arp'?'arp':'rasg';store.set('tj-gplay',GPLAY.m);if(typeof playing=='undefined'||!playing)playCur()}}
   if(GTR)vm=gvm;const t=$('#tremL');if(t)t.hidden=true;const ps=$('#pSvg');if(ps){ps.setAttribute('aria-label','Diapasón');ps.closest('.pno')&&ps.closest('.pno').classList.add('gpno')}}
- if(GTR){LVVM.splice(0,LVVM.length,'cejilla','shell','drop3','drop2','sinraiz','sinraiz');
+ if(GTR){if(UKE)LVVM.splice(0,LVVM.length,'abierto','abierto','movil','movil','jazz','jazz');else LVVM.splice(0,LVVM.length,'cejilla','shell','drop3','drop2','sinraiz','sinraiz');
  const _voiceP=voice;voice=function(p,mode){return gvoice(p,mode)};
  const _vmlab=VMLAB;VMLAB=m=>GVMN[gmode(m)]||_vmlab(m);
  Object.assign(HANDTXT,Object.fromEntries(Object.keys(P2G).map(k=>[k,GTXT[P2G[k]]])),GTXT);}
@@ -5803,8 +5967,8 @@ if(window.__lab){window.__lab.gv=(c,m)=>gvoice(parse(c),m);window.__lab.need=c=>
    las notas del diapasón, la afinación, los patrones de rasgueo y el sistema CAGED. */
 if(FB){
 const GNN=['C','C♯ / D♭','D','E♭ / D♯','E','F','F♯ / G♭','G','A♭ / G♯','A','B♭ / A♯','B'];
-const GSN2=BASS?['4ª (Mi grave)','3ª (La)','2ª (Re)','1ª (Sol)']:['6ª (Mi grave)','5ª (La)','4ª (Re)','3ª (Sol)','2ª (Si)','1ª (Mi aguda)'];
-const INM=BASS?'bajo':'guitarra';
+const GSN2=UKE?['4ª (Sol aguda)','3ª (Do)','2ª (Mi)','1ª (La)']:BASS?['4ª (Mi grave)','3ª (La)','2ª (Re)','1ª (Sol)']:['6ª (Mi grave)','5ª (La)','4ª (Re)','3ª (Sol)','2ª (Si)','1ª (Mi aguda)'];
+const INM=UKE?'ukelele':BASS?'bajo':'guitarra';
 const TOOLS=[
  {id:'gafina',lv:1,lvs:[1,2],g:'Diapasón y mano derecha',tool:'afina',t:'Afina tu guitarra',tg:999,c:[['E',4]],
   d:'Una guitarra desafinada hace sonar mal hasta el mejor voicing. Aquí tienes la nota de referencia de cada cuerda al aire y el método del traste 5 para afinar una cuerda con la otra.',
@@ -5825,6 +5989,14 @@ if(BASS){TOOLS.splice(0,TOOLS.length,
  {id:'bnotas',lv:1,lvs:[1,2,3],g:'Diapasón y mano derecha',tool:'notas',t:'Las notas del diapasón del bajo',tg:999,c:[['C',4]],
   d:'El bajista toca la raíz de cada acorde: necesita encontrarla al instante. Empieza por las cuerdas 4ª (Mi) y 3ª (La), donde están casi todas las raíces; después la 2ª y la 1ª.',
   how:'Puntos de apoyo: las cuerdas al aire (E A D G), el traste 12 (la misma nota una octava arriba) y el 5 (la nota de la cuerda siguiente). La octava de una nota está dos cuerdas arriba y dos trastes más allá; la 5ª, una cuerda arriba y dos trastes más allá.'})}
+if(UKE){TOOLS.splice(0,TOOLS.length,
+ {id:'uafina',lv:1,lvs:[1,2],g:'Mano izquierda',tool:'afina',t:'Afina tu ukelele',tg:999,c:[['C',4]],
+  d:'Un ukelele desafinado hace sonar mal hasta el acorde más simple. Afinación estándar: G C E A, con la 4ª cuerda (G) aguda; por eso el acorde de cuerdas al aire suena como «Mi perro tiene pulgas» (My Dog Has Fleas).',
+  how:'Afina siempre subiendo hacia la nota. Las cuerdas nuevas de nylon se estiran durante días: vuelve a afinar a menudo. Primero la 3ª (C) con la referencia y después las demás con los trastes indicados.'},
+ {id:'unotas',lv:1,lvs:[1,2,3],g:'Mano izquierda',tool:'notas',t:'Las notas del mástil del ukelele',tg:999,c:[['C',4]],
+  d:'Saber qué nota hay en cada traste es lo que te deja tocar en cualquier tono. Empieza por la 3ª cuerda (C) y la 1ª (A); después la 2ª (E) y la 4ª (G).',
+  how:'Puntos de apoyo: las cuerdas al aire (G C E A), el traste 12 (la misma nota una octava arriba), el traste 5 de la 2ª cuerda (= A, la 1ª al aire) y el 4 de la 3ª (= E, la 2ª al aire). La 4ª cuerda (G) en el traste 2 es la misma nota que la 1ª al aire.'},
+ TOOLS.find(x=>x.id=='grasg'))}
 TOOLS.forEach(X=>{if(!TEC.find(y=>y.id==X.id))TEC.push(X)});
 const isTool=X=>X&&X.tool;
 const mk=(s,f,c,t,o={})=>({s,f,m:GSTR[s]+f,c,t,...o});
@@ -5833,25 +6005,25 @@ function afinaHtml(){return`<p class="sub">Toca cada cuerda junto con su referen
  <div class="gtune">${GSTR.map((m,s)=>`<button class="btn" data-gtn="${m}"><b>${GSN2[s]}</b><span>${pretty(nm(tbl(0),m))}${Math.floor(m/12)-1}</span></button>`).slice().reverse().join('')}</div>
  <label class="tg"><input type="checkbox" id="gtRep">Repetir la nota cada 3 segundos</label>
  <h4 style="margin-top:18px">Afinar una cuerda con la otra (traste 5)</h4><p class="sub">Pisa la cuerda grave en el traste indicado: debe sonar igual que la siguiente al aire. Escucha las dos juntas.</p>
- <div class="gtune">${(BASS?[[0,5],[1,5],[2,5]]:[[0,5],[1,5],[2,5],[3,4],[4,5]]).map(([s,f])=>`<button class="btn" data-gtp="${s},${f}"><b>${GSN[s]} traste ${f}</b><span>= ${GSN[s+1]} al aire</span></button>`).join('')}</div>
- <div class="gfbx" id="gtB">${fretSvg([...Array(NS-1).keys()].map(s=>mk(s,!BASS&&s==3?4:5,'g',!BASS&&s==3?'4':'5')).concat([...Array(NS-1).keys()].map(s=>mk(s+1,0,'r','0'))),{to:7,h:150})}</div>
- <p class="how">Con armónicos es más fácil oír el batido: toca suave sobre el traste 5 de una cuerda y el 7 de la siguiente ${BASS?'':'(salvo entre la 3ª y la 2ª)'}.</p>
+ <div class="gtune">${(UKE?[[1,4,2],[2,5,3],[0,2,3],[1,7,0]]:BASS?[[0,5],[1,5],[2,5]]:[[0,5],[1,5],[2,5],[3,4],[4,5]]).map(([s,f,t])=>`<button class="btn" data-gtp="${s},${f}${t!=null?','+t:''}"><b>${GSN[s]} traste ${f}</b><span>= ${GSN[t!=null?t:s+1]} al aire</span></button>`).join('')}</div>
+ <div class="gfbx" id="gtB">${fretSvg(UKE?[mk(1,4,'g','4'),mk(2,5,'g','5'),mk(0,2,'g','2'),mk(1,0,'r','0'),mk(2,0,'r','0'),mk(3,0,'r','0'),mk(0,0,'r','0')]:[...Array(NS-1).keys()].map(s=>mk(s,!BASS&&s==3?4:5,'g',!BASS&&s==3?'4':'5')).concat([...Array(NS-1).keys()].map(s=>mk(s+1,0,'r','0'))),{to:7,h:150})}</div>
+ <p class="how">${UKE?'Escucha las dos cuerdas juntas: cuando el sonido deja de ondular, están afinadas. En la 4ª cuerda (G) el traste 2 suena igual que la 1ª al aire (A).':`Con armónicos es más fácil oír el batido: toca suave sobre el traste 5 de una cuerda y el 7 de la siguiente ${BASS?'':'(salvo entre la 3ª y la 2ª)'}.`}</p>
  <div class="ctl"><button class="btn pri" id="gtOk">✓ Ya afiné mi ${INM}</button></div>`}
 let gtT=null;
 function afinaBind(el,key){const stopRep=()=>{clearInterval(gtT);gtT=null};
  el.querySelectorAll('[data-gtn]').forEach(b=>b.onclick=()=>{const m=+b.dataset.gtn;stopRep();stopSeq();playMs([m],2.8);if($('#gtRep').checked)gtT=setInterval(()=>{if(!document.body.contains(b)){stopRep();return}playMs([m],2.8)},3000)});
- el.querySelectorAll('[data-gtp]').forEach(b=>b.onclick=()=>{const[s,f]=b.dataset.gtp.split(',').map(Number);stopRep();stopSeq();playMs([GSTR[s]+f,GSTR[s+1]],3)});
+ el.querySelectorAll('[data-gtp]').forEach(b=>b.onclick=()=>{const[s,f,t]=b.dataset.gtp.split(',').map(Number);stopRep();stopSeq();playMs([GSTR[s]+f,GSTR[Number.isFinite(t)?t:s+1]],3)});
  $('#gtRep').onchange=e=>{if(!e.target.checked)stopRep()};
  $('#gtOk').onclick=()=>{stopRep();setDone(key,true);toast(BASS?'¡Listo! Con el bajo afinado, toda la banda suena afinada.':'¡Lista! La guitarra afinada es la base de todo lo demás.')}}
 /* ---------- notas del diapasón ---------- */
 const NT={mode:'nombre',rg:null,q:null,ok:0,n:0,run:0,best:0,map:false};
 const ntRange=()=>NT.rg||(LEVEL<=1?'65':LEVEL<=2?'654':'all');
-const ntStrings=()=>({'65':[0,1],'654':[0,1,2],'all':[...Array(NS).keys()]})[ntRange()];
+const ntStrings=()=>(UKE?{'65':[1,3],'654':[1,2,3],'all':[0,1,2,3]}:{'65':[0,1],'654':[0,1,2],'all':[...Array(NS).keys()]})[ntRange()];
 function ntNew(){const S=ntStrings();let q;do{q={s:S[Math.floor(Math.random()*S.length)],f:Math.floor(Math.random()*13)}}while(NT.q&&q.s==NT.q.s&&q.f==NT.q.f);q.pc=(GSTR[q.s]+q.f)%12;NT.q=q}
 function ntMap(){const a=[];for(let s=0;s<NS;s++)for(let f=0;f<=12;f++){const pc=(GSTR[s]+f)%12;if([0,2,4,5,7,9,11].includes(pc))a.push(mk(s,f,pc==NT.q?.pc?'r':'f',GNN[pc][0],{dim:!ntStrings().includes(s)}))}return a}
 function ntBoard(){const q=NT.q,notes=NT.map?ntMap():[];if(NT.mode=='nombre')notes.push(mk(q.s,q.f,'q','?'));return fretSvg(notes,{to:12,h:170})}
 function notasHtml(){return`<div class="ctl"><div class="pbt">${[['nombre','¿Qué nota es?'],['buscar','Encuéntrala en el diapasón']].map(([k,n])=>`<button class="btn ${NT.mode==k?'pri':''}" data-ntm="${k}">${n}</button>`).join('')}</div>
- <label>Cuerdas<select id="ntRg"><option value="65">${BASS?"4ª y 3ª":"6ª y 5ª"}</option><option value="654">${BASS?"4ª, 3ª y 2ª":"6ª, 5ª y 4ª"}</option><option value="all">Todas</option></select></label>
+ <label>Cuerdas<select id="ntRg"><option value="65">${UKE?"3ª y 1ª":BASS?"4ª y 3ª":"6ª y 5ª"}</option><option value="654">${UKE?"3ª, 2ª y 1ª":BASS?"4ª, 3ª y 2ª":"6ª, 5ª y 4ª"}</option><option value="all">Todas</option></select></label>
  <label class="tg"><input type="checkbox" id="ntMap" ${NT.map?'checked':''}>Ver las notas naturales</label></div>
  <p class="sub" id="ntQ"></p><div class="gfbx" id="ntB"></div><div class="gnb" id="ntA"></div>
  <p class="mini" id="ntS"></p>`}
@@ -5883,6 +6055,7 @@ const RG=[
  {id:'bossa',lv:3,n:'Bossa nova (João Gilberto)',base:'bossa',comp:'X-.X-.X-..X-.X-.',bpm:132,ch:['Dm9','G13','Cmaj9','A7b13'],d:'El pulgar toca el bajo en cada tiempo y los dedos pellizcan el acorde con el patrón sincopado de la bossa, que dura dos compases. Aquí el acorde suena con la síncopa; el bajo lo hace la base.'},
  {id:'funk',lv:3,n:'Funk de semicorcheas (Nile Rodgers)',base:'funk',comp:'XmmxmmXmmxmmXmxm',bpm:104,ch:['Em9','Em9','A13','A13'],d:'La mano no para en semicorcheas: abajo en los tiempos y en el «y», arriba en la «e» y la «a». Casi todo va apagado (✕) y solo algunos golpes suenan: así nace el chucku-chucku de Chic y de James Brown.'},
  {id:'neosoul',lv:4,n:'Neo-soul: arrastrado y con aire',base:'neosoul',comp:'X-----.x--..x-..',bpm:76,ch:['Fmaj9','Em9','Dm9','G13'],d:'Acordes largos, algunos anticipados una semicorchea: el estilo relajado de D\u2019Angelo y Erykah Badu. Deja sonar cada acorde y no rasgues fuerte.'}];
+if(UKE){RG.unshift({id:'isla',lv:1,n:'El rasgueo de la isla',base:'pop',comp:'X.Xx.xXx',bpm:96,ch:['C','Am','F','G7'],d:'↓ ↓↑ ↑↓↑: el rasgueo más famoso del ukelele. En el tercer tiempo la mano baja sin tocar y sube en el «y».'},{id:'chunk',lv:2,n:'El chunk en el 2 y el 4',base:'swing',comp:'X..m..X..m..',bpm:120,ch:['C6','A7','Dm7','G7'],d:'Acorde en el 1 y el 3, golpe apagado («chk») en el 2 y el 4: el ukelele hace de guitarra y de caja a la vez.'})}
 if(GTR)RG.forEach(P=>{GR['rg_'+P.id]=Object.assign({},GR[P.base],{n:P.n,comp:P.comp,pend:P.id!='soul'&&P.id!='freddie'})});
 const RGS={p:null};
 const subLab=sub=>sub==4?['1','e','y','a']:sub==3?['1','·','a']:['1','y'];
@@ -6213,7 +6386,7 @@ const EX=[
  gen:(K,lv)=>{const s=K%12,line=[65,69,72,76,74,72,70,69,67,65,64,62,61,62,65,67,67,64,62,60,64],dd=line.map((_,i)=>i>=16?(i==20?3:1):.5),evs=[];let b=0;const sy=['du','bi','du','ba'];line.forEach((m,i)=>{evs.push({b,d:dd[i]*.9,ms:[m+s-(s>5?12:0)],lab:i<8?CK[(s+2)%12]+'m7':i<16?CK[(s+7)%12]+'7':CK[s]+'maj7',syl:i==line.length-1?'dat':sy[i%4]});b+=dd[i]});return vFit({evs,len:b,bpm:BPM(lv,96,8),sub:`ii – V – I en ${KN(K)}`})}}];
 /* ---------- la rutina del día ---------- */
 const MINS=[7,7,6];
-function elPlan(){const lv=Math.min(6,Math.max(1,LEVEL||1)),inst=GTR?'guitar':BASS?'bass':VOICE?'voice':'piano',d=dayNo(),uid=(USX.user&&USX.user.id)||'x';let h=0;for(const c of uid)h=(h*31+c.charCodeAt(0))%9973;
+function elPlan(){const lv=Math.min(6,Math.max(1,LEVEL||1)),inst=UKE?'ukulele':GTR?'guitar':BASS?'bass':VOICE?'voice':'piano',d=dayNo(),uid=(USX.user&&USX.user.id)||'x';let h=0;for(const c of uid)h=(h*31+c.charCodeAt(0))%9973;
  return['mec','acor','jazz'].map((cat,i)=>{const pool=EX.filter(x=>x.inst==inst&&x.cat==cat&&x.lv.includes(lv));const X=pool[(d+h+i*3)%pool.length];const K=CYC5[(d+h+i*4)%12];return{id:X.id,K,min:MINS[i]}})}
 const EXB=id=>EX.find(x=>x.id==id);
 /* ---------- sonido del modelo y metrónomo ---------- */
@@ -6446,8 +6619,84 @@ ADDX.forEach(x=>{if(!EX.find(y=>y.id==x.id))EX.push(x)});
 /* digitación e independencia: los ejercicios de dedos que ya existían pasan a ese bloque */
 ['p-sos','p-han','g-ara','g-lig','b-ara','vz-agil'].forEach(id=>{const X=EX.find(x=>x.id==id);if(X)X.cat='dig'});
 {const X=EX.find(x=>x.id=='vz-agil');if(X)X.lv=[2,3,4,5,6]}
-elPlan=function(){const lv=Math.min(6,Math.max(1,LEVEL||1)),inst=GTR?'guitar':BASS?'bass':VOICE?'voice':'piano',d=dayNo(),uid=(USX.user&&USX.user.id)||'x';let h=0;for(const c of uid)h=(h*31+c.charCodeAt(0))%9973;
+elPlan=function(){const lv=Math.min(6,Math.max(1,LEVEL||1)),inst=UKE?'ukulele':GTR?'guitar':BASS?'bass':VOICE?'voice':'piano',d=dayNo(),uid=(USX.user&&USX.user.id)||'x';let h=0;for(const c of uid)h=(h*31+c.charCodeAt(0))%9973;
  return['dig','mec','acor','jazz'].map((cat,i)=>{let pool=EX.filter(x=>x.inst==inst&&x.cat==cat&&x.lv.includes(lv));if(!pool.length)pool=EX.filter(x=>x.inst==inst&&x.cat=='mec'&&x.lv.includes(lv));const X=pool[(d+h+i*3)%pool.length];const K=CYC5[(d+h+i*4)%12];return{id:X.id,K,min:MINS[i]}})};
+}
+
+/* ================= ELEMENTALES DEL UKELELE =================
+   Rutina de cuatro bloques (digitación · escalas · acordes · aplicación al jazz), en el registro del ukelele (C4 hacia arriba)
+   y con las posiciones de la afinación reentrante G C E A. */
+if(UKE){
+const uPos=ms=>{const P=gposFor(ms),M=new Map();P.forEach(p=>M.set(p.m,p));return m=>{const p=M.get(m);return p?[{s:p.s,f:p.f}]:[]}};
+const uLine=(ms,st=.5,d)=>{const at=uPos(ms);return ms.map((m,i)=>({b:i*st,d:d||st*.9,ms:[m],gp:at(m)}))};
+const uRoot=K=>60+((K%12)+12)%12;
+const uAsc=(r,iv,top)=>{top=Math.min(top,84);const o=[];for(let k=0;;k++){let done=false;for(const v of iv){const m=r+12*k+v;if(m>top){done=true;break}o.push(m)}if(done)break}return o};
+const uCh=(c,mode,b,d,lab)=>{const v=voice(parse(c),mode);return{b,d,ms:v.map(x=>x.m),gp:v.map(x=>({s:x.s,f:x.f})),ch:1,lab:lab||c}};
+const thirds=n=>{const u=[];for(let i=0;i+2<n;i++)u.push(i,i+2);for(let i=n-1;i-2>=0;i--)u.push(i,i-2);return u};
+const fours=n=>{const u=[];for(let i=0;i+3<n;i++)u.push(i,i+1,i+2,i+3);for(let i=n-1;i-3>=0;i--)u.push(i,i-1,i-2,i-3);return u};
+const T=(K,id)=>`${KN(K)} ${SC[id].n.toLowerCase()}`;
+[
+/* ---- digitación ---- */
+{id:'u-ara',inst:'ukulele',cat:'dig',lv:[1,2,3,4,5,6],t:'Cromático 1-2-3-4 en las cuatro cuerdas',
+ why:'Un dedo por traste en cada cuerda: independencia de los cuatro dedos y la idea de posición, la base de toda la técnica de la mano izquierda.',
+ how:['Dedo 1 en el traste del día, dedo 2 en el siguiente, y así hasta el 4, en las cuerdas 4ª, 3ª, 2ª y 1ª; luego de vuelta.','Pulgar detrás del mástil, a la altura del dedo 2; yemas cerca del traste.','Pulsa con el índice de la mano derecha, abajo en los tiempos y arriba en los «y».'],
+ gen:(K,lv)=>{const st=1+(K%5),line=[];for(let s=0;s<4;s++)for(let k=0;k<4;k++)line.push({s,f:st+k});for(let s=3;s>=0;s--)for(let k=3;k>=0;k--)line.push({s,f:st+k});return{evs:line.map((p,i)=>({b:i*.5,d:.45,ms:[GSTR[p.s]+p.f],gp:[p]})),len:line.length*.5,bpm:BPM(lv,60,10),sub:`Desde el traste ${st}`}}},
+{id:'u-perm',inst:'ukulele',cat:'dig',lv:[2,3,4,5,6],t:'Permutaciones de dedos: 1-3-2-4 y 1-4-2-3',
+ why:'Cambiar el orden de los dedos rompe los automatismos: cada dedo aprende a moverse solo.',
+ how:['En cada cuerda: 1-3-2-4 subiendo; bajando, 1-4-2-3.','Los dedos que no tocan quedan cerca del traste.','Empieza lento: la precisión antes que la velocidad.'],
+ gen:(K,lv)=>{const st=1+(K%5),line=[];for(let s=0;s<4;s++)[0,2,1,3].forEach(k=>line.push({s,f:st+k}));for(let s=3;s>=0;s--)[0,3,1,2].forEach(k=>line.push({s,f:st+k}));return{evs:line.map((p,i)=>({b:i*.5,d:.45,ms:[GSTR[p.s]+p.f],gp:[p]})),len:line.length*.5,bpm:BPM(lv,58,10),sub:`Desde el traste ${st}`}}},
+{id:'u-lig',inst:'ukulele',cat:'dig',lv:[1,2,3,4,5,6],t:'Ligados: hammer-on y pull-off en cada cuerda',
+ why:'Notas que suenan solo con la mano izquierda: fuerza en los dedos y fluidez en las frases.',
+ how:['Pulsa la nota del traste del día y «martilla» el dedo 3 dos trastes más arriba (hammer-on); luego suéltalo tirando de la cuerda (pull-off).','Hazlo en las cuatro cuerdas, de la 4ª a la 1ª.','Las dos notas deben sonar con el mismo volumen.'],
+ gen:(K,lv)=>{const f0=1+(K%5),evs=[];let b=0;for(let s=0;s<4;s++)for(let r=0;r<2;r++)[f0,f0+2,f0].forEach((f,i)=>{evs.push({b,d:.45,ms:[GSTR[s]+f],gp:[{s,f}]});b+=i==2?1:.5});return{evs,len:b,bpm:BPM(lv,60,8),sub:`Traste ${f0} y ${f0+2}`}}},
+{id:'u-pima',inst:'ukulele',cat:'dig',lv:[1,2,3,4,5,6],t:'Punteo p-i-m-a sobre acordes',
+ why:'Cada dedo de la mano derecha en su cuerda: pulgar en la 4ª, índice en la 3ª, medio en la 2ª y anular en la 1ª. Es la base del punteo y de los arpegios que suenan como campanas.',
+ how:['Forma el acorde y toca p-i-m-a-m-i, una nota por corchea.','No cambies de dedo: cada uno tiene su cuerda.','Deja sonar todas las notas.'],
+ gen:(K,lv)=>{const k=K%12,cs=[[CK[k],'abierto'],[CK[(k+9)%12]+'m','abierto'],[CK[(k+5)%12],'abierto'],[CK[(k+7)%12]+'7','abierto']],evs=[];let b=0;cs.forEach(([c,md0])=>{const v=voice(parse(c),lv<=2?'abierto':'movil').slice().sort((a,b)=>a.s-b.s);[0,1,2,3,2,1,0,1].forEach(i=>{const x=v[Math.min(i,v.length-1)];evs.push({b,d:.9,ms:[x.m],gp:[{s:x.s,f:x.f}],lab:c});b+=.5})});return{evs,len:b,bpm:BPM(lv,70,8),sub:`I – vi – IV – V7 en ${KN(K)}`}}},
+/* ---- escalas ---- */
+{id:'u-esc',inst:'ukulele',cat:'mec',lv:[1,2,3,4,5,6],t:'La escala del día en el ukelele',
+ why:'La escala del día desde la nota más grave posible: el mapa de la tonalidad en las cuatro cuerdas.',
+ how:['Sube y baja despacio, una nota por corchea.','Usa la digitación que muestra el diapasón: un dedo por traste.','Di el nombre de cada nota mientras la tocas.'],
+ gen:(K,lv)=>{const id=scOf(lv,dayNo()),ms=uAsc(uRoot(K),ivs(id),uRoot(K)+14),line=ms.concat(ms.slice(0,-1).reverse());return{evs:uLine(line),len:line.length*.5,bpm:BPM(lv,60,10),sub:T(K,id),sc:id}}},
+{id:'u-pen',inst:'ukulele',cat:'mec',lv:[1,2,3],t:'Pentatónica y blues',
+ why:'Cinco notas que suenan bien sobre casi todo el blues, el soul y el pop.',
+ how:['Pentatónica menor del tono del día, subiendo y bajando.','Desde el nivel 2, con la blue note (♭5).','Repite cada grupo de tres notas antes de seguir.'],
+ gen:(K,lv)=>{const id=lv>=2?'blues':'pentMen',ms=uAsc(uRoot(K),ivs(id),uRoot(K)+15),line=ms.concat(ms.slice(0,-1).reverse());return{evs:uLine(line),len:line.length*.5,bpm:BPM(lv,64,10),sub:T(K,id),sc:id}}},
+{id:'u-3ras',inst:'ukulele',cat:'mec',lv:[2,3,4,5,6],t:'La escala en terceras',
+ why:'Saltar de tercera en tercera dentro de la escala: el dibujo de las melodías.',
+ how:['1–3, 2–4, 3–5… subiendo, y de vuelta.','Mantén la mano en la posición.','Parejo y sin acentos.'],
+ gen:(K,lv)=>{const id=scOf(lv,dayNo()+1),ms=uAsc(uRoot(K),ivs(id),uRoot(K)+14),ix=thirds(ms.length),line=ix.map(i=>ms[i]);return{evs:uLine(line),len:line.length*.5,bpm:BPM(lv,58,10),sub:T(K,id)+' en terceras',sc:id}}},
+{id:'u-4s',inst:'ukulele',cat:'mec',lv:[3,4,5,6],t:'La escala en grupos de cuatro',
+ why:'1-2-3-4, 2-3-4-5…: el patrón de escala más usado en la improvisación.',
+ how:['Grupos de cuatro subiendo y bajando.','Acento suave en la primera de cada grupo.','Índice y pulgar alternados.'],
+ gen:(K,lv)=>{const id=scOf(lv,dayNo()+2),ms=uAsc(uRoot(K),ivs(id),uRoot(K)+14),ix=fours(ms.length),line=ix.map(i=>ms[i]);return{evs:uLine(line),len:line.length*.5,bpm:BPM(lv,58,10),sub:T(K,id)+' en grupos de cuatro',sc:id}}},
+/* ---- acordes ---- */
+{id:'u-cam',inst:'ukulele',cat:'acor',lv:[1,2,3,4,5,6],t:'Cambios de acordes: I – vi – IV – V7',
+ why:'Cambiar de acorde a tiempo es la primera técnica del acompañamiento.',
+ how:['Cuatro golpes por acorde con el rasgueo hacia abajo.','Lleva la mano al acorde siguiente en el último tiempo.','En los niveles 1 y 2, acordes de primera posición; después, formas móviles.'],
+ gen:(K,lv)=>{const k=[0,7,5,2,9][K%5],m=lv<=2?'abierto':'movil',cs=[CK[k],CK[(k+9)%12]+'m',CK[(k+5)%12],CK[(k+7)%12]+'7'],evs=[];let b=0;for(let r=0;r<2;r++)cs.forEach(c=>{for(let q=0;q<4;q++)evs.push({...uCh(c,m,b+q,.45)});b+=4});return{evs,len:b,bpm:BPM(lv,72,10),sub:`En ${KN(k)} · ${m=='abierto'?'primera posición':'formas móviles'}`}}},
+{id:'u-dia',inst:'ukulele',cat:'acor',lv:[2,3,4,5,6],t:'Los acordes de la escala, arpegiados',
+ why:'El arpegio de cada grado de la escala: los siete acordes de la tonalidad en las cuatro cuerdas.',
+ how:['1-3-5-3 sobre cada grado (desde el nivel 4, con la 7ª).','Di el nombre del acorde al empezar cada grupo.','Índice y pulgar alternados.'],
+ gen:(K,lv)=>{const sev=lv>=4,iv=ivs('jonico'),r=uRoot(K),ms=uAsc(r,iv,r+24),line=[];for(let d=0;d<7&&d+(sev?6:4)<ms.length;d++)(sev?[0,2,4,6,4,2]:[0,2,4,2]).forEach(k=>line.push(ms[d+k]));line.push(ms[0]);return{evs:uLine(line),len:line.length*.5,bpm:BPM(lv,60,8),sub:`${KN(K)} mayor · ${sev?'séptimas':'tríadas'} de cada grado`}}},
+{id:'u-rag',inst:'ukulele',cat:'acor',lv:[1,2,3,4,5,6],t:'La cadena de dominantes: I – VI7 – II7 – V7',
+ why:'Cada séptima va al acorde siguiente: la progresión del ragtime y de los años 20 que el ukelele hizo famosa.',
+ how:['Cuatro golpes por acorde, cortos, con el 2 y el 4 más suaves.','Escucha cómo cada séptima pide el acorde siguiente.','Después, en el tono siguiente.'],
+ gen:(K,lv)=>{const k=[0,5,7,10,2][K%5],m=lv<=2?'abierto':'movil',cs=[CK[k],CK[(k+9)%12]+'7',CK[(k+2)%12]+'7',CK[(k+7)%12]+'7'],evs=[];let b=0;for(let r=0;r<2;r++)cs.forEach(c=>{for(let q=0;q<4;q++)evs.push({...uCh(c,m,b+q,.4)});b+=4});return{evs,len:b,bpm:BPM(lv,96,10),sub:`En ${KN(k)}`}}},
+/* ---- aplicación al jazz ---- */
+{id:'u-iivi',inst:'ukulele',cat:'jazz',lv:[2,3,4,5,6],t:'ii – V – I por el ciclo de cuartas',
+ why:'La cadencia del jazz en formas móviles, en todos los tonos.',
+ how:['Cuatro golpes por compás.','Cada acorde busca la forma más cercana al anterior.','Desde el nivel 4, con voicings de jazz sin raíz.'],
+ gen:(K,lv)=>{const m=lv>=4?'jazz':'movil',evs=[];let b=0;for(let i=0;i<4;i++){const k=(K+5*i)%12;[[CK[(k+2)%12]+(lv>=4?'m9':'m7'),4],[CK[(k+7)%12]+(lv>=4?'13':'7'),4],[CK[k]+(lv>=4?'maj9':'maj7'),8]].forEach(([c,d])=>{for(let q=0;q<d;q++)evs.push({...uCh(c,m,b+q,.45)});b+=d})}return{evs,len:b,bpm:BPM(lv,92,12),sub:`Desde ${KN(K)}, ciclo de cuartas`}}},
+{id:'u-blu',inst:'ukulele',cat:'jazz',lv:[1,2,3,4,5,6],t:'Blues de 12 compases con swing',
+ why:'El blues es la forma más tocada del jazz: doce compases, tres acordes.',
+ how:['Cuatro golpes por compás con swing.','Cambia de acorde en el primer tiempo.','Escucha la llegada al IV en el compás 5.'],
+ gen:(K,lv)=>{const k=[0,7,5,2,9][K%5],I=CK[k]+'7',IV=CK[(k+5)%12]+'7',V=CK[(k+7)%12]+'7',m=lv<=1?'abierto':'movil',seq=[I,IV,I,I,IV,IV,I,I,V,IV,I,V],evs=[];let b=0;seq.forEach(c=>{for(let q=0;q<4;q++)evs.push({...uCh(c,m,b+q,.4)});b+=4});return{evs,len:b,bpm:BPM(lv,96,12),sub:`Blues en ${KN(k)}`}}},
+{id:'u-gt',inst:'ukulele',cat:'jazz',lv:[3,4,5,6],t:'Notas guía en el ii – V – I',
+ why:'La 3ª y la 7ª de cada acorde en las cuerdas 3 a 1: el esqueleto del jazz.',
+ how:['Forma «Tríadas y notas guía».','Escucha la 7ª que baja medio tono a la 3ª del acorde siguiente.','Por el ciclo de cuartas.'],
+ gen:(K,lv)=>{const evs=[];let b=0;for(let i=0;i<4;i++){const k=(K+5*i)%12;[[CK[(k+2)%12]+'m7',4],[CK[(k+7)%12]+'7',4],[CK[k]+'maj7',8]].forEach(([c,d])=>{for(let q=0;q<d;q+=2)evs.push({...uCh(c,'triada',b+q,1.6)});b+=d})}return{evs,len:b,bpm:BPM(lv,88,10),sub:`Desde ${KN(K)}`}}}
+].forEach(X=>{if(!EX.find(y=>y.id==X.id))EX.push(X)});
 }
 
 /* ================= TEMAS A FONDO =================
@@ -6551,7 +6800,7 @@ function invHtml(q,R0){const R=pcOf(CK[R0]+q),D=invData(q,R),c=CK[R0]+q,k=R;
  return`<p class="sub">Un acorde está en <b>inversión</b> cuando la nota más grave no es la raíz. Las notas son las mismas; cambia cuál va abajo, y con eso cambia el color y el camino del bajo. Se escribe con barra: ${pretty(c)}/${nmK(k,R+lsem(D[1]?D[1].bass:'3'))} quiere decir «${pretty(c)} con ${nmK(k,R+lsem(D[1]?D[1].bass:'3'))} en el bajo».</p>
  <div class="ctl">${keyRow('tRootI',R0)}<button class="btn pri" id="tIall">▶ Todas, una tras otra</button><button class="btn" data-rstop>■</button></div>
  <div class="invg">${D.map(d=>{const bn=nmK(k,d.ms[0]),sl=d.k?`${pretty(c)}/${bn}`:pretty(c);return`<div class="invc"><h4>${INVN[d.k]}</h4><b class="invn">${esc(sl)}</b><span class="mini">En el bajo: ${FNN[d.bass]||d.bass} (${esc(bn)})</span>${kbHtml(d.ms,36,71)}<span class="mini">${d.ms.map(m=>nmK(k,m)).join(' · ')}</span><button class="btn sm" data-inv="${d.ms.join(',')}">▶ Escuchar</button></div>`}).join('')}</div>
- <div class="prose"><p><b>Para qué sirven:</b> ${BASS?'en el bajo, tocar la 3ª o la 5ª en lugar de la raíz hace que la línea camine por grados (C – C/E – F): así se unen los acordes sin saltos.':GTR?'en la guitarra, cada inversión es otra forma en el mástil: elegir la inversión más cercana evita saltar de posición.':VOICE?'para cantar, cada inversión cambia qué nota queda arriba: es la que más se oye.':'en el piano, elegir la inversión más cercana hace que la mano casi no salte y que las voces se muevan poco.'} La 2ª inversión (la 5ª en el bajo) suena inestable y se usa de paso; la 1ª (la 3ª en el bajo) suena suave y es la favorita de las líneas de bajo que bajan.</p></div>
+ <div class="prose"><p><b>Para qué sirven:</b> ${BASS?'en el bajo, tocar la 3ª o la 5ª en lugar de la raíz hace que la línea camine por grados (C – C/E – F): así se unen los acordes sin saltos.':UKE?'en el ukelele, cada inversión es otra forma en el mástil (y con la 4ª cuerda aguda, otra nota arriba): elegir la más cercana evita saltar de posición.':GTR?'en la guitarra, cada inversión es otra forma en el mástil: elegir la inversión más cercana evita saltar de posición.':VOICE?'para cantar, cada inversión cambia qué nota queda arriba: es la que más se oye.':'en el piano, elegir la inversión más cercana hace que la mano casi no salte y que las voces se muevan poco.'} La 2ª inversión (la 5ª en el bajo) suena inestable y se usa de paso; la 1ª (la 3ª en el bajo) suena suave y es la favorita de las líneas de bajo que bajan.</p></div>
  <h3>Escúchalo en una línea de bajo</h3><p class="mini">${(()=>{const L=bassWalk(R0);return L.map(x=>esc(pretty(x))).join(' → ')})()}: el bajo baja por grados gracias a las inversiones.</p><div class="ctl"><button class="btn" id="tIwalk">▶ Escuchar la línea</button></div>`}
 /* una línea de bajo que baja con inversiones, en el tono de la raíz elegida: I – V/7 – vi – I/5 – IV – I/3 – ii – V */
 function bassWalk(R0){const r=pcOf(CK[R0]+'maj7'),t=tbl(r),n=s=>nm(t,md(r+s));return[n(0),`${n(7)}/${n(11)}`,`${n(9)}m`,`${n(0)}/${n(7)}`,n(5),`${n(0)}/${n(4)}`,`${n(2)}m7`,`${n(7)}7`]}
@@ -6569,7 +6818,7 @@ function progHtml(q,R0){const R=pcOf(CK[R0]+q),t=tbl(R),cad=cadOf(q).map(([c,b])
  <div class="ctl">${keyRow('tRootP',R0)}<button class="btn pri" id="tPv">▶ Escuchar las voces</button><button class="btn" id="tPb">▶ Con bajo y batería</button><button class="btn" id="tPt">▶ Solo la voz de arriba</button><button class="btn" id="tPl">▶ Solo el bajo</button><button class="btn" data-rstop>■</button></div>
  <div class="tw vlt"><table><thead><tr><th></th>${cad.map(([c],j)=>`<th class="${j==here?'here':''}">${esc(pretty(c))}</th>`).join('')}</tr></thead><tbody>${rows.join('')}<tr class="bsr"><th>Bajo</th>${cad.map(([c],j)=>`<td class="${j==here?'here':''}"><b>${esc(nmK(R,pcOf(c)))}</b><span>raíz</span></td>`).join('')}</tr></tbody></table></div>
  ${half.length?`<div class="prose"><p><b>Los movimientos de medio tono</b> son los que hacen avanzar la armonía: ${half.slice(0,3).map(esc).join('; ')}.</p></div>`:''}
- <p class="how">${BASS?'Tú tocas la fila «Bajo»; escucha cómo las voces de arriba se mueven poco mientras tu raíz salta por quintas.':GTR?'En la guitarra estas voces salen con shells y drop 2 (paso «Sus voicings»): busca la forma con la misma nota arriba.':'Canta la voz de arriba mientras suena: es la melodía escondida dentro de los acordes.'}</p>`}
+ <p class="how">${BASS?'Tú tocas la fila «Bajo»; escucha cómo las voces de arriba se mueven poco mientras tu raíz salta por quintas.':UKE?'En el ukelele estas cuatro voces caben en las cuatro cuerdas: mira el paso «Sus voicings» y busca la forma con la misma nota en la 1ª cuerda.':GTR?'En la guitarra estas voces salen con shells y drop 2 (paso «Sus voicings»): busca la forma con la misma nota arriba.':'Canta la voz de arriba mientras suena: es la melodía escondida dentro de los acordes.'}</p>`}
 let PVT=[];const stopPV=()=>{PVT.forEach(clearTimeout);PVT=[]};
 function playVL(el,VL,bpm=72){stopSeq();stopPV();const sp=60/bpm*1000;let t=0;VL.forEach((x,j)=>{const beats=x.beats||4;PVT.push(setTimeout(()=>{try{playMsS([x.v[0]-12].concat(x.v),beats*sp/1000*.95)}catch(_){}el.querySelectorAll('.vlt .on').forEach(e=>e.classList.remove('on'));el.querySelectorAll(`.vlt tr > :nth-child(${j+2})`).forEach(e=>e.classList.add('on'));try{show(x.c,{note:'En la progresión: '+pretty(x.c)})}catch(_){}},t));t+=beats*sp});PVT.push(setTimeout(()=>el.querySelectorAll('.vlt .on').forEach(e=>e.classList.remove('on')),t))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-inv]');if(!b)return;const ms=b.dataset.inv.split(',').map(Number);try{playLine([ms[0]],.01);setTimeout(()=>playMsS(ms,1.6),350)}catch(_){}});
