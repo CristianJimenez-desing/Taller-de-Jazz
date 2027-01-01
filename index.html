@@ -1227,7 +1227,7 @@ function voice0(p,mode){
   const st=cl.findIndex(x=>md(x.pc-64)<=6)>=0?cl.findIndex(x=>md(x.pc-64)<=6):0;const ord=cl.slice(st).concat(cl.slice(0,st));let prev=null;
   ord.forEach(x=>{let m=prev==null?64+md(x.pc-64)-(md(x.pc-64)>6?12:0):prev+md(x.pc-prev);if(m==prev)m+=12;ms.push({m,l:x.l});prev=m});
   if(mode=='drop2'){ms[ms.length-2].m-=12;ms.sort((a,b)=>a.m-b.m);return out.concat(ms)}
-  top=ms[ms.length-1];return[{m:top.m-12,l:top.l}].concat(ms)}
+  top=ms[ms.length-1];const bl=[{m:top.m-12,l:top.l}].concat(ms);if(p.bass!=null){let b=lh;while(b>=bl[0].m)b-=12;bl.unshift({m:b,l:lab(bp)})}return bl}
  let rh=has7?f.filter(l=>l!='1'):f.slice();
  rh.sort((a,b)=>pri(a)-pri(b));rh=rh.slice(0,4);
  const st=mode=='B'?(rh.find(l=>/7$/.test(l)||l=='6')||rh[0]):(rh.find(l=>['3','b3','4'].includes(l))||rh[0]);
@@ -5926,17 +5926,26 @@ function gvoice0(p,mode){const L=glabs(p),R='1',has7=!!L.g7,tries=[];const add=(
    Digitación Simandl en las posiciones bajas (1-2-4: tres trastes por mano) y un dedo por traste desde el traste 7. */
 let BVC=null;
 function bvoice(p,o={}){if(!p)return[];const F=fmla(p.q),core=F.filter(l=>['1','3','b3','4','2','5','b5','#5','6','7','b7','bb7'].includes(l));const r=p.r;
- const cands=[0,1].map(s=>{let f=md(r-GSTR[s]);if(f<1)f+=12;return{s,f}}).concat([0,1].map(s=>{let f=md(r-GSTR[s]);if(f<1)f+=12;return{s,f:f+12}}).filter(x=>x.f<=12));
- const pref=o.pref??BVC??4;cands.sort((a,b)=>Math.abs(a.f-pref)+(a.s?0.2:0)-(Math.abs(b.f-pref)+(b.s?0.2:0)));const R=cands[0];
+ const cands=[0,1].map(s=>{let f=md(r-GSTR[s]);if(f<1)f+=12;return{s,f}}).concat([0,1].map(s=>{let f=md(r-GSTR[s]);if(f<1)f+=12;return{s,f:f+12}}).filter(x=>x.f<=(o._up?15:12)));
+ const pref=o._up?99:(o.pref??BVC??4);cands.sort((a,b)=>Math.abs(a.f-pref)+(a.s?0.2:0)-(Math.abs(b.f-pref)+(b.s?0.2:0)));const R=cands[0];
  const rm=GSTR[R.s]+R.f,lo=Math.max(0,R.f-1),hi=R.f+2;const degs=[...new Set(core.map(l=>({l,v:lsem(l)%12})).sort((a,b)=>a.v-b.v).map(x=>JSON.stringify(x)))].map(x=>JSON.parse(x));
  const seq=degs.map(d=>({m:rm+d.v,l:d.l}));if(!seq.some(x=>x.m==rm+12))seq.push({m:rm+12,l:'1'});const out=[];let s0=R.s;
  seq.forEach(x=>{let pos=null;for(let s=s0;s<NS;s++){const f=x.m-GSTR[s];if(f>=lo&&f<=hi+(s>s0?1:0)){pos={s,f};break}}if(!pos)for(let s=s0;s<NS;s++){const f=x.m-GSTR[s];if(f>=0&&f<=hi+2){pos={s,f};break}}if(pos){s0=pos.s;out.push({m:x.m,s:pos.s,f:pos.f,l:x.l})}});
- const fr=out.filter(n=>n.f>0).map(n=>n.f),base=fr.length?Math.min(...fr):1,simandl=base<7;out.forEach(n=>{const k=n.f-base;n.fi=n.f==0?0:simandl?[1,2,4,4,4][Math.max(0,Math.min(4,k))]:Math.max(1,Math.min(4,k+1))});out.em='b-arp';return out}
+ const fr=out.filter(n=>n.f>0).map(n=>n.f),base=fr.length?Math.min(...fr):1,simandl=base<7;out.forEach(n=>{const k=n.f-base;n.fi=n.f==0?0:simandl?[1,2,4,4,4][Math.max(0,Math.min(4,k))]:Math.max(1,Math.min(4,k+1))});if(p.bass!=null&&out.length&&md(out[0].m)!=p.bass){const bl=F.find(l=>md(lsem(l))==md(p.bass-r))||'b';let best=null;for(let st=0;st<NS;st++)for(let f=0;f<=12;f++){const m=GSTR[st]+f;if(md(m)!=p.bass||m>=out[0].m)continue;const d=Math.abs(f-R.f)+(st>out[0].s?5:0);if(!best||d<best.d)best={s:st,f,m,d}}if(best)out.unshift({m:best.m,s:best.s,f:best.f,l:bl,fi:best.f?1:0});else if(!o._up)return bvoice(p,{...o,pref:(o.pref??BVC??4)+7,_up:1})}
+ out.em='b-arp';return out}
 function gfingers(notes){const fr=notes.filter(n=>n.f>0).sort((a,b)=>a.f-b.f||a.s-b.s);if(!fr.length)return notes;const mn=fr[0].f,bar=fr.filter(n=>n.f==mn);let last=0;
  if(bar.length>=2){bar.forEach(n=>n.fi=1);last=1}fr.forEach(n=>{if(n.fi)return;let fi=Math.max(last+1,n.f-mn+1);if(fi>4)fi=4;n.fi=fi;last=fi});notes.forEach(n=>{if(n.f==0)n.fi=0});return notes}
-function gvoice(p,mode){const gm=gmode(mode);let v=gvoice0(p,gm);
+function gvoice(p,mode,alt){const gm=gmode(mode);let v=gvoice0(p,gm);
  if(gm=='cuartas'){/* si las cuartas no alcanzan la 3ª, la 7ª o la tensión que nombra el acorde, mejor un drop 2 que lo diga todo */
-  const L=glabs(p),need=[L.g3,L.g7,L.defT].filter(Boolean).map(l=>md(p.r+lsem(l))),pcs=new Set(v.map(x=>md(x.m)));if(need.some(n=>!pcs.has(n))){const w=gvoice0(p,'drop2');if(w&&w.length){w.em=w.em||'drop2';v=w}}}gfingers(v);const em=v.em||gm;const out=v.map(x=>({m:x.m,l:x.l,s:x.s,f:x.f,fi:x.fi,h:'G'})).sort((a,b)=>a.m-b.m);out.em=em;POSC.set(pkey(out.map(x=>x.m)),out);return out}
+  const L=glabs(p),need=[L.g3,L.g7,L.defT].filter(Boolean).map(l=>md(p.r+lsem(l))),pcs=new Set(v.map(x=>md(x.m)));if(need.some(n=>!pcs.has(n))){const w=gvoice0(p,'drop2');if(w&&w.length){w.em=w.em||'drop2';v=w}}}
+ /* acorde con barra (C/E): la nota del bajo va abajo, en una cuerda más grave (en el bajo, también en la misma cuerda) */
+ if(p.bass!=null&&v.length&&!UKE){const lo=v.reduce((a,b)=>a.m<b.m?a:b);if(md(lo.m)!=p.bass){const F=fmla(p.q),lab=F.find(l=>md(lsem(l))==md(p.bass-p.r))||'b',minS=Math.min(...v.map(x=>x.s)),fr=v.filter(x=>x.f>0).map(x=>x.f),cf=fr.length?fr.reduce((a,b)=>a+b,0)/fr.length:3;let best=null;
+  for(let st=0;st<(BASS?minS+1:minS);st++)for(let f=0;f<=GFR;f++){const m=GSTR[st]+f;if(md(m)!=p.bass||m>=lo.m)continue;const d=f==0?0:Math.abs(f-cf);if(!BASS&&f&&d>3)continue;if(!best||d<best.d)best={s:st,f,m,d}}
+  if(best){const em0=v.em;v=[{m:best.m,s:best.s,f:best.f,l:lab},...v];v.em=em0}
+  else if(!BASS&&!['3','b3','4','7','b7','bb7','6'].includes((v.filter(x=>x.s==minS)[0]||{}).l)){/* sin cuerda más grave libre: la nota del bajo reemplaza a la de la cuerda más grave */const lw=v.filter(x=>x.s==minS)[0],rest=v.filter(x=>x!==lw),m2=Math.min(...rest.map(x=>x.m));let bb=null;for(let f=0;f<=GFR;f++){const m=GSTR[minS]+f;if(md(m)!=p.bass||m>=m2)continue;const d=f==0?0:Math.abs(f-cf);if(f&&d>4)continue;if(!bb||d<bb.d)bb={f,m,d}}
+   if(bb){const em0=v.em;v=[{m:bb.m,s:minS,f:bb.f,l:lab},...rest];v.em=em0}}}}
+ if(p.bass!=null&&!UKE&&!BASS&&!alt&&v.length&&md(Math.min(...v.map(x=>x.m)))!=p.bass){for(const o of ['drop2','drop3','shell','cejilla','drop2b','triada']){if(o==gm)continue;let w;try{w=gvoice(p,o,1)}catch(e){continue}if(w&&w.length&&md(w[0].m)==p.bass)return w}}
+ gfingers(v);const em=v.em||gm;const out=v.map(x=>({m:x.m,l:x.l,s:x.s,f:x.f,fi:x.fi,h:'G'})).sort((a,b)=>a.m-b.m);out.em=em;POSC.set(pkey(out.map(x=>x.m)),out);return out}
 /* posiciones para un conjunto de notas cualquiera (escalas, melodías, preguntas) */
 function gposFor(ms,center){ms=[...new Set(ms)].sort((a,b)=>a-b);const k=pkey(ms);if(POSC.has(k))return POSC.get(k);let best=null;
  for(let w=0;w<=12;w++){let sc=0,ok=true,used=new Set();const out=[];for(const m of ms){let c=null;for(let s=NS-1;s>=0;s--)for(const o of (BASS?[0,12,24,36]:[0])){const f=m-o-GSTR[s];if(f<0||f>GFR)continue;if(used.has(s+':'+f))continue;const d=f<w-1?w-1-f:f>w+4?f-w-4:0;const cs=d*3+(f==0&&w>2?1:0)+o*.05;if(!c||cs<c.cs)c={s,f,cs}}
