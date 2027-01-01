@@ -790,6 +790,35 @@ button.mchip{cursor:pointer;font:inherit;color:inherit;text-align:left}button.mc
 .vlt td b{display:block;font-size:17px}.vlt td span{font-size:12px;color:var(--mut)}.vlt td i{display:block;font-style:normal;font-size:12px;margin-top:2px}
 .vlt .here{box-shadow:inset 0 0 0 2px var(--red)}.vlt .on{background:rgba(229,72,77,.18)!important}.vlt .bsr td{background:rgba(61,99,255,.1)}
 .vlt i.mv0{color:#2fb36d}.vlt i.mv1{color:#7d93ff}.vlt i.mv2{color:var(--mut)}
+/* estadísticas por estudiante */
+.stpick{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:6px 0 18px}.stpick label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mut)}
+.stpick input,.stpick select{font:inherit;font-size:1rem;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--pan);color:var(--ink);min-width:260px}.stq input{min-width:340px}
+.sthead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}.sthead h3{margin:0 0 2px}
+.stk{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stk>div{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stk em{font-style:normal;font-weight:700}.stk em.up{color:var(--ok)}.stk em.dn{color:var(--red)}
+.stread{background:var(--pan2);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;padding:10px 16px;margin:16px 0}.stread ul{margin:6px 0 0;padding-left:18px}.stread li{margin:3px 0}
+.sthd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}.sthd h3{margin:0}
+.stsvg{width:100%;height:auto;display:block;margin:8px 0 4px}.stb{fill:var(--blu);opacity:.75}.stb.td{fill:var(--red);opacity:.9}.stb:hover{opacity:1}
+.stl{fill:none;stroke:var(--ok);stroke-width:2.5;stroke-linejoin:round}.stdot{fill:var(--ok);stroke:var(--bg);stroke-width:1.5}
+.stg{stroke:var(--line);stroke-width:1}.stx,.sty,.sty2{font-size:10.5px;fill:var(--mut)}.stx{text-anchor:middle}.sty{text-anchor:end}.sty2{text-anchor:start;fill:var(--ok)}
+.stleg{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--mut)}.stleg i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:middle;border-radius:2px}.stleg .lb{background:var(--blu);opacity:.75}.stleg .ll{height:3px;background:var(--ok)}.stleg .ld{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.stcols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:8px}@media(max-width:760px){.stcols{grid-template-columns:1fr}.stq input{min-width:0;width:100%}.stpick label{width:100%}.stpick input,.stpick select{min-width:0}}
+.sth{display:flex;align-items:flex-end;gap:2px;height:110px;margin-bottom:30px;border-bottom:1px solid var(--line2)}.sth>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.sth i{display:block;background:var(--blu);opacity:.75;border-radius:2px 2px 0 0;min-height:1px}.sth span{position:absolute;bottom:-17px;left:0;font-size:10px;color:var(--mut)}
+.stw{display:flex;flex-direction:column;gap:5px;margin-top:22px}.stw>div{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:8px;font-size:.86rem}.stw i{display:block;height:10px;background:var(--red);opacity:.7;border-radius:3px;min-width:2px}.stw b{font-weight:600;text-align:right}
+.stx2{padding-left:18px;margin:6px 0}.stx2 li{margin:3px 0}
+/* calendario: línea de tiempo y vista por mes */
+.plg{position:relative;margin:14px 0 6px;padding-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:24px 10px 8px}
+.plgm{position:absolute;left:48px;right:10px;top:4px;height:16px}.plgm span{position:absolute;font-size:10.5px;color:var(--mut);border-left:1px solid var(--line2);padding-left:3px;white-space:nowrap}
+.plgr{display:flex;align-items:center;gap:6px;height:26px}.plgl{width:32px;font-size:.8rem;font-weight:700;color:var(--mut)}.plgt{position:relative;flex:1;height:20px;background:var(--bg2);border-radius:4px}
+.plgb{position:absolute;top:0;height:20px;border:0;border-right:1px solid rgba(255,255,255,.6);color:#fff;font-size:10px;padding:0 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border-radius:3px}.plgb:hover{filter:brightness(1.15);z-index:2}.plgb span{pointer-events:none}
+.plgn{position:absolute;top:20px;bottom:6px;width:2px;background:var(--red);margin-left:10px}.plgn::before{content:'hoy';position:absolute;top:-14px;left:-9px;font-size:9.5px;font-weight:700;color:var(--red);font-style:normal}
+.plgk{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;color:var(--mut);margin-bottom:10px}.plgk i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.plmd{margin:8px 0 14px}.plmd summary{cursor:pointer}.plmo{margin-top:8px}.plmoh{display:flex;gap:6px;align-items:center;margin-bottom:8px}.plmoh select{font:inherit;padding:5px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--pan);color:var(--ink)}
+.plmog{display:grid;grid-template-columns:70px repeat(7,34px) 1fr;gap:3px 4px;align-items:center;font-size:.85rem}.plmog>span:nth-child(-n+9){font-weight:700;color:var(--mut);font-size:.75rem}
+.pld{text-align:center;padding:4px 0;border-radius:6px;background:var(--bg2)}.pld.out{opacity:.35}.pld.hoy{background:var(--red);color:#fff;font-weight:700}.mini.tw{color:var(--red);font-weight:700}
+.plmi i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}.plmi em{color:var(--mut);font-style:normal;font-size:.8rem;margin-left:4px}
+.plf input{font:inherit;font-size:.85rem;padding:2px 4px;border:1px solid var(--line2);border-radius:6px;background:var(--pan);color:var(--ink)}
+.plr.flash{animation:plfl 1.6s}@keyframes plfl{0%,60%{background:rgba(214,137,16,.25)}100%{background:transparent}}
+@media(max-width:700px){.plmog{grid-template-columns:54px repeat(7,1fr);}.plmog>span.plmi{grid-column:1/-1;margin-bottom:6px}.plmog>span:nth-child(9){display:none}.plgb span{display:none}}
 
 </style>
 </head>
@@ -7289,7 +7318,28 @@ const PLAN0=()=>{const items=[];for(let l=1;l<=6;l++){const its=levelItems(l),cn
  return{start:'2027-02-01',items}};
 const monday=d=>{const x=new Date(d+'T12:00:00');const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x};
 const fdd=x=>x.toLocaleDateString('es-CO',{day:'numeric',month:'short'});
-let PLN=null,PLD=false;
+let PLN=null,PLD=false,PLM=null;
+const isoD=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const PLC=['#c0392b','#2e86c1','#27ae60','#d68910','#8e44ad','#16a085','#cb4335','#5d6d7e','#b9770e','#7d3c98','#1f618d'];
+const plCol=it=>it.free?'#95a5a6':PLC[PSEC.findIndex(x=>x[1]==it.sec)%PLC.length]||'#7f8c8d';
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+/* línea de tiempo: una fila por nivel, un bloque por sección, meses arriba y la semana actual marcada */
+function plGantt(rows,end){const t0=rows[0].a.getTime(),t1=end.getTime()+864e5,span=t1-t0,X=t=>((t-t0)/span*100);
+ const mm=[];const m=new Date(rows[0].a);m.setDate(1);m.setMonth(m.getMonth()+1);while(m.getTime()<t1){mm.push(new Date(m));m.setMonth(m.getMonth()+1)}
+ const now=Date.now();
+ return`<div class="plg"><div class="plgm">${mm.map(d=>`<span style="left:${X(d.getTime()).toFixed(2)}%">${d.getMonth()==0?'<b>'+d.getFullYear()+'</b> ':''}${MES[d.getMonth()].slice(0,3)}</span>`).join('')}</div>
+  ${[1,2,3,4,5,6].map(l=>{const R=rows.filter(r=>r.it.lv==l);if(!R.length)return'';return`<div class="plgr"><span class="plgl">N${l}</span><div class="plgt">${R.map(r=>{const i=PLN.items.indexOf(r.it);return`<button class="plgb" data-pgo="${i}" style="left:${X(r.a.getTime()).toFixed(2)}%;width:${(X(r.b.getTime()+864e5)-X(r.a.getTime())).toFixed(2)}%;background:${plCol(r.it)}" title="Nivel ${l} · ${esc(r.it.n)}: ${fdd(r.a)} – ${fdd(r.b)} (${r.it.w} sem.)"><span>${esc(r.it.n)}</span></button>`}).join('')}</div></div>`}).join('')}
+  ${now>=t0&&now<=t1?`<i class="plgn" style="left:calc(38px + (100% - 38px) * ${(X(now)/100).toFixed(4)})" title="Hoy"></i>`:''}</div>
+  <div class="plgk">${PSEC.map(([n,k])=>`<span><i style="background:${plCol({sec:k})}"></i>${n}</span>`).join('')}<span><i style="background:#95a5a6"></i>Semana libre</span></div>`}
+/* vista de un mes: cada semana con lo que toca */
+function plMonth(rows,end){const first=rows[0].a,ms=[];const m=new Date(first.getFullYear(),first.getMonth(),1);while(m<=end){ms.push(new Date(m));m.setMonth(m.getMonth()+1)}
+ const now=new Date();if(PLM==null){const c=ms.findIndex(d=>d.getFullYear()==now.getFullYear()&&d.getMonth()==now.getMonth());PLM=c>=0?c:0}PLM=Math.max(0,Math.min(ms.length-1,PLM));
+ const M=ms[PLM],a=new Date(M),b=new Date(M.getFullYear(),M.getMonth()+1,0);const wk=monday(isoD(a)),W=[];for(const d=new Date(wk);d<=b;d.setDate(d.getDate()+7))W.push(new Date(d));
+ return`<div class="plmo"><div class="plmoh"><button class="btn sm" data-pmv="-1"${PLM?'':' disabled'}>‹</button><select id="plMs">${ms.map((d,i)=>`<option value="${i}"${i==PLM?' selected':''}>${MES[d.getMonth()]} ${d.getFullYear()}</option>`).join('')}</select><button class="btn sm" data-pmv="1"${PLM<ms.length-1?'':' disabled'}>›</button></div>
+  <div class="plmog"><span>Semana</span><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span><span>Qué se estudia</span>
+  ${W.map(w=>{const r=rows.find(r=>w>=r.a&&w<=r.b);const ds=[...Array(7)].map((_,k)=>{const d=new Date(w);d.setDate(d.getDate()+k);return d});const tw=ds.some(d=>isoD(d)==isoD(now));
+   return`<span class="mini${tw?' tw':''}">${fdd(w)}</span>${ds.map(d=>`<span class="pld${d.getMonth()!=M.getMonth()?' out':''}${isoD(d)==isoD(now)?' hoy':''}">${d.getDate()}</span>`).join('')}<span class="plmi">${r?`<i style="background:${plCol(r.it)}"></i><b>Nivel ${r.it.lv}</b> · ${esc(r.it.n)} <em>semana ${Math.round((w-r.a)/6048e5)+1} de ${r.it.w}</em>`:'<em>fuera del calendario</em>'}</span>`}).join('')}</div></div>`}
+
 ADV.calendario=async()=>{const V=admPg('calendario','Calendario de estudio del grupo','Las semanas sugeridas para cada sección de cada nivel, según la cantidad de temas y su dificultad. Edítalo: cambia la fecha de inicio, alarga o acorta una sección (todo lo demás se corre solo), cambia el orden o agrega semanas libres. Lo ven solo los administradores.');
  if(!PLN){try{const r=await api('plan');PLN=r.plan&&r.plan.items?r.plan:PLAN0()}catch(x){PLN=PLAN0()}}PLD=false;
  const draw=()=>{let d=monday(PLN.start);const now=new Date(),rows=[];
@@ -7298,17 +7348,20 @@ ADV.calendario=async()=>{const V=admPg('calendario','Calendario de estudio del g
   const tw=PLN.items.reduce((a,x)=>a+x.w,0);
   V.innerHTML=`<div class="ctl plc"><label>Empieza la semana del<input type="date" id="plS" value="${esc(PLN.start)}"></label><span class="mini">Del ${fdd(monday(PLN.start))} de ${monday(PLN.start).getFullYear()} al ${fdd(end)} de ${end.getFullYear()} · ${tw} semanas en total</span>
    <button class="btn pri" id="plG">Guardar calendario</button><button class="btn" id="plR">Volver a lo sugerido</button><button class="btn" id="plC">Descargar (CSV)</button><span class="mini" id="plM">${PLN.at?'Guardado el '+esc(fdt(PLN.at)):'Sin guardar todavía: es la propuesta sugerida.'}</span></div>
-   ${cur?`<div class="plnow">Esta semana: <b>Nivel ${cur.it.lv} · ${esc(cur.it.n)}</b> (${fdd(cur.a)} – ${fdd(cur.b)})</div>`:''}
+   ${plGantt(rows,end)}<details class="plmd" open><summary><b>Ver por mes</b></summary>${plMonth(rows,end)}</details>${cur?`<div class="plnow">Esta semana: <b>Nivel ${cur.it.lv} · ${esc(cur.it.n)}</b> (${fdd(cur.a)} – ${fdd(cur.b)})</div>`:''}
    ${[1,2,3,4,5,6].map(l=>{const R=rows.filter(r=>r.it.lv==l);if(!R.length)return'';const w=R.reduce((a,r)=>a+r.it.w,0);return`<div class="plv"><h3>Nivel ${l} · ${esc(LVS[l-1])} <span>${fdd(R[0].a)} – ${fdd(R[R.length-1].b)} ${R[R.length-1].b.getFullYear()} · ${w} semanas</span></h3>
     <div class="plr hd"><span></span><span>Sección</span><span>Semanas</span><span>Fechas</span><span>Sugerido</span><span></span></div>
     ${R.map(r=>{const i=PLN.items.indexOf(r.it),on=cur&&cur.it==r.it,past=now>r.b;return`<div class="plr${on?' on':''}${past?' past':''}" data-pi="${i}"><span class="plmv"><button class="btn sm" data-cwu="${i}" title="Subir">↑</button><button class="btn sm" data-cwd="${i}" title="Bajar">↓</button></span>
      <span><b>${esc(r.it.n)}</b>${r.it.c?`<em>${r.it.c} tema${r.it.c>1?'s':''}</em>`:''}${r.it.free?'<em>semana libre / repaso</em>':''}</span>
      <span class="plw"><button class="btn sm" data-cwm="${i}">−</button><b>${r.it.w}</b><button class="btn sm" data-cwp="${i}">+</button></span>
-     <span>${fdd(r.a)} – ${fdd(r.b)}<div class="plbar">${'<i></i>'.repeat(r.it.w)}</div></span><span class="mini">${r.it.sug?r.it.sug+' sem.':'—'}</span>
+     <span class="plf">${fdd(r.a)} – <input type="date" data-cwe="${i}" value="${isoD(r.b)}" min="${isoD(new Date(r.a.getTime()+6*864e5))}" title="Cambia la fecha en que termina: las semanas se ajustan y lo siguiente se corre"><div class="plbar">${'<i></i>'.repeat(r.it.w)}</div></span><span class="mini">${r.it.sug?r.it.sug+' sem.':'—'}</span>
      <span>${r.it.free?`<button class="btn sm" data-cwx="${i}" title="Quitar">✕</button>`:on?'<b class="plt">Esta semana</b>':past?'<span class="mini">Pasó</span>':''}</span></div>`}).join('')}
     <div class="ctl"><button class="btn sm" data-cwf="${l}">+ Semana libre o de repaso en el nivel ${l}</button></div></div>`}).join('')}
    <p class="mini">Cómo se calcula lo sugerido: cada sección suma según la cantidad de temas que tiene en ese nivel y su tipo (una lección de teoría pesa más que una canción o una frase), y el tiempo por tema crece con el nivel (hasta 1,7 veces en Profesional), entre 1 y 4 semanas por sección; Acordes y Oído llevan semanas fijas por nivel, y cada nivel cierra con una semana de repaso y evaluación. Es una guía: ajústala al ritmo del grupo.</p>`;
   const ch=()=>{PLD=true;draw();$('#plM').textContent='Cambios sin guardar.'};
+  V.querySelectorAll('[data-cwe]').forEach(inp=>inp.onchange=()=>{if(!inp.value)return;const i=+inp.dataset.cwe;let d=monday(PLN.start);for(let j=0;j<i;j++)d.setDate(d.getDate()+PLN.items[j].w*7);const e=new Date(inp.value+'T12:00:00');PLN.items[i].w=Math.max(1,Math.min(26,Math.round((e-d)/6048e5+1/7)));ch()});
+  V.querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{const r=V.querySelector(`.plr[data-pi="${b.dataset.pgo}"]`);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1600)}});
+  V.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=()=>{PLM+=+b.dataset.pmv;draw()});const ms=$('#plMs');if(ms)ms.onchange=()=>{PLM=+ms.value;draw()};
   $('#plS').onchange=e=>{if(e.target.value){PLN.start=e.target.value;ch()}};
   V.querySelectorAll('[data-cwm],[data-cwp]').forEach(b=>b.onclick=()=>{const it=PLN.items[+(b.dataset.cwm??b.dataset.cwp)];it.w=Math.max(1,Math.min(12,it.w+(b.dataset.cwm!=null?-1:1)));ch()});
   V.querySelectorAll('[data-cwu],[data-cwd]').forEach(b=>b.onclick=()=>{const i=+(b.dataset.cwu??b.dataset.cwd),j=i+(b.dataset.cwu!=null?-1:1),A=PLN.items;if(j<0||j>=A.length||A[j].lv!=A[i].lv)return;[A[i],A[j]]=[A[j],A[i]];ch()});
@@ -7328,6 +7381,102 @@ ADV.equipo=async()=>{const V=admPg('equipo','Administradores','Quien sea adminis
   $('#adA').onsubmit=async e=>{e.preventDefault();const f=e.target;try{await api('create',{first:f.f.value,last:f.l.value,pass:f.p.value,admin:true});toast('Administrador creado');load()}catch(x){toast(x.message)}};
   V.querySelectorAll('[data-dx]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Quitar este administrador? Su cuenta se borra.'))return;try{await api('delete',{id:b.dataset.dx});load()}catch(x){toast(x.message)}})};
  load()};
+
+/* ================= ADMINISTRACIÓN: ESTADÍSTICAS POR ESTUDIANTE =================
+   Pestaña «Estadísticas por estudiante»: buscador por nombre y, del estudiante elegido, tiempo, progreso y comportamiento,
+   con una gráfica por día (minutos de práctica y progreso acumulado), horario habitual, días de la semana y secciones. */
+{
+ADT.splice(1,0,['estadisticas','Estadísticas por estudiante']);
+const _rb=RENDER.admin;
+RENDER.admin=async a=>{const k=a&&a.startsWith('u:')?a.slice(2):'';if(k=='estadisticas'||k.startsWith('estadisticas-')){if(!isAdmin())return _rb('');return ADV.estadisticas(k.slice(13))}return _rb(a)};
+const DS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const hb=t=>+new Date(t).toLocaleString('en-US',{timeZone:'America/Bogota',hour:'numeric',hour12:false})%24;
+const wdb=t=>{const s=new Date(t).toLocaleDateString('en-US',{timeZone:'America/Bogota',weekday:'short'});return['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(s)};
+const fdS=k=>{const d=new Date(k+'T12:00:00');return d.toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
+const mins=s=>Math.round((s||0)/60);
+const SECN2={les:'Fundamentos',ch:'Acordes',chg:'Acordes',ct:'Acordes',sc:'Escalas',scf:'Escalas',sct:'Escalas',rhy:'Ritmos',lick:'Improvisación',tec:'Técnica',ear2:'Oído',comp:'Composición',song:'Canciones',prog:'Progresiones',guia:'Guías de escucha',ev:'Evaluaciones',lv:'Niveles',va:'Armonía vocal',vsc:'Escalas'};
+let STL=null,STR=30,STU=null;
+ADV.estadisticas=async pre=>{const V=admPg('estadisticas','Estadísticas por estudiante','Escribe o elige el nombre de un estudiante para ver cuánto ha practicado, cómo avanza y cómo usa el taller, día por día.');
+ let L;try{L=await api('list')}catch(x){V.innerHTML=`<p class="sub">No pude cargar los estudiantes: ${esc(x.message)}</p>`;return}
+ STL=(L.users||[]).filter(u=>!u.admin).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ if(!STL.length){V.innerHTML='<p class="sub">Todavía no hay estudiantes. Créalos en la pestaña «Estudiantes y progreso».</p>';return}
+ V.innerHTML=`<div class="stpick"><label class="stq"><span>Estudiante</span><input id="stQ" list="stL" placeholder="Escribe el nombre, por ejemplo Arturo Casas" autocomplete="off"><datalist id="stL">${STL.map(u=>`<option value="${esc(u.name)}">`).join('')}</datalist></label>
+  <label><span>o elígelo de la lista</span><select id="stS"><option value="">— ${STL.length} estudiante${STL.length>1?'s':''} —</option>${[...new Set(STL.map(u=>instFam(u.inst)||''))].map(f=>`<optgroup label="${esc(f?INSTN[f]:'Sin instrumento')}">${STL.filter(u=>(instFam(u.inst)||'')==f).map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
+  <div id="stV"><p class="sub">Elige un estudiante para ver sus estadísticas.</p></div>`;
+ const go=id=>{const u=STL.find(x=>x.id==id);if(!u)return;$('#stQ').value=u.name;$('#stS').value=id;history.replaceState(null,'','#admin-estadisticas-'+id);show(u)};
+ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ $('#stQ').oninput=e=>{const q=norm(e.target.value);if(!q)return;const ex=STL.find(u=>norm(u.name)==q);if(ex)go(ex.id)};
+ $('#stQ').onkeydown=e=>{if(e.key=='Enter'){const q=norm(e.target.value),m=STL.filter(u=>norm(u.name).includes(q));if(m.length)go(m[0].id)}};
+ $('#stS').onchange=e=>{if(e.target.value)go(e.target.value)};
+ if(pre)go(pre);else if(STU&&STL.find(u=>u.id==STU))go(STU)};
+async function show(u){STU=u.id;const W=$('#stV');W.innerHTML='<p class="sub">Cargando…</p>';let rec,VS;
+ try{[rec,VS]=await Promise.all([api('user',{id:u.id}).then(r=>r.rec),api('visits').catch(()=>({users:[]}))])}catch(x){W.innerHTML=`<p class="sub">${esc(x.message)}</p>`;return}if(!rec){W.innerHTML='<p class="sub">No encontré a este estudiante.</p>';return}
+ const vis=(rec.visits&&rec.visits.length?rec.visits:(((VS.users||[]).find(x=>x.id==u.id)||{}).visits||[])).filter(v=>v&&v.start);
+ const T=rec.time||{};let done={};try{done=JSON.parse(rec.data&&rec.data['tj-done']||'{}')}catch(e){}
+ const now=Date.now(),today=dkey(now);
+ const allDays=Object.keys(T).filter(k=>T[k]>0).sort();
+ const tot=Object.values(T).reduce((a,b)=>a+b,0),sumN=n=>{let s=0;for(let i=0;i<n;i++)s+=T[dkey(now-i*864e5)]||0;return s},sumR=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=T[dkey(now-i*864e5)]||0;return s};
+ const act30=[...Array(30)].filter((_,i)=>(T[dkey(now-i*864e5)]||0)>0).length;
+ let streak=0;for(let i=(T[today]?0:1);i<400;i++){if((T[dkey(now-i*864e5)]||0)>0)streak++;else break}
+ let best=0,run=0,prevD=null;allDays.forEach(k=>{const d=new Date(k+'T12:00:00').getTime();run=prevD&&Math.round((d-prevD)/864e5)==1?run+1:1;best=Math.max(best,run);prevD=d});
+ const lastK=allDays[allDays.length-1],since=lastK?Math.round((new Date(today+'T12:00:00')-new Date(lastK+'T12:00:00'))/864e5):null;
+ const ses=vis.filter(v=>v.act>30),sesAvg=ses.length?ses.reduce((a,v)=>a+v.act,0)/ses.length:0;
+ const dk=Object.entries(done).filter(([k,t])=>t>1e12&&!/^lv:|^ev:/.test(k)),nDone=dk.length;
+ const doneBy={};dk.forEach(([k,t])=>{const d=dkey(t);doneBy[d]=(doneBy[d]||0)+1});
+ const w7=sumR(0,7),w7p=sumR(7,14),trend=w7p?Math.round((w7-w7p)/w7p*100):null;
+ /* serie por día */
+ const draw=()=>{const N=STR,days=[...Array(N)].map((_,i)=>dkey(now-(N-1-i)*864e5));
+  const before=dk.filter(([k,t])=>dkey(t)<days[0]).length;let c=before;const cum=days.map(d=>(c+=doneBy[d]||0));
+  const PD=rec.pctDay||{},pcts=[];let lastP=null;const fin=rec.pct||0,cf=nDone||1;
+  days.forEach((d,i)=>{if(PD[d]!=null)lastP=PD[d];pcts.push(lastP!=null?lastP:Math.round(fin*cum[i]/cf))});
+  const mx=Math.max(30,...days.map(d=>mins(T[d])));const top=Math.ceil(mx/20)*20;
+  const Wd=760,H=250,pl=40,pr=48,pt=24,pb=34,iw=Wd-pl-pr,ih=H-pt-pb,bw=iw/N;
+  const y1=m=>pt+ih-(m/top)*ih,y2=p=>pt+ih-(p/100)*ih;
+  const pMax=Math.max(10,...pcts);const pTop=Math.min(100,Math.ceil(pMax/10)*10);const y2b=p=>pt+ih-(p/pTop)*ih;
+  const bars=days.map((d,i)=>{const m=mins(T[d]),x=pl+i*bw;return`<rect x="${(x+bw*.15).toFixed(1)}" y="${y1(m).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${(pt+ih-y1(m)).toFixed(1)}" rx="2" class="stb${d==today?' td':''}"><title>${fdS(d)}: ${m} min de práctica${doneBy[d]?` · ${doneBy[d]} tema${doneBy[d]>1?'s':''} completado${doneBy[d]>1?'s':''}`:''} · progreso ${pcts[i]} %</title></rect>`}).join('');
+  const line=pcts.map((p,i)=>`${i?'L':'M'}${(pl+i*bw+bw/2).toFixed(1)},${y2b(p).toFixed(1)}`).join(' ');
+  const dots=days.map((d,i)=>doneBy[d]?`<circle cx="${(pl+i*bw+bw/2).toFixed(1)}" cy="${y2b(pcts[i]).toFixed(1)}" r="4" class="stdot"><title>${fdS(d)}: ${doneBy[d]} tema${doneBy[d]>1?'s':''} completado${doneBy[d]>1?'s':''} · progreso ${pcts[i]} %</title></circle>`:'').join('');
+  const step=N<=14?1:N<=30?3:N<=60?7:14;
+  const xl=days.map((d,i)=>(i%step==0&&N-1-i>=Math.ceil(step*.7))||i==N-1?`<text x="${(pl+i*bw+bw/2).toFixed(1)}" y="${H-12}" class="stx">${fdS(d)}</text>`:'').join('');
+  const yl=[0,.25,.5,.75,1].map(f=>`<line x1="${pl}" x2="${Wd-pr}" y1="${y1(top*f)}" y2="${y1(top*f)}" class="stg"/><text x="${pl-6}" y="${y1(top*f)+4}" class="sty">${Math.round(top*f)}</text><text x="${Wd-pr+6}" y="${y1(top*f)+4}" class="sty2">${Math.round(pTop*f)} %</text>`).join('');
+  $('#stC').innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" class="stsvg" role="img" aria-label="Minutos de práctica y progreso por día">${yl}${bars}<path d="${line}" class="stl"/>${dots}${xl}<text x="${pl}" y="10" class="stx" style="text-anchor:start">minutos</text><text x="${Wd}" y="10" class="sty2" style="text-anchor:end">progreso</text></svg>
+   <div class="stleg"><span><i class="lb"></i>Minutos de práctica ese día</span><span><i class="ll"></i>Progreso en el taller (%)</span><span><i class="ld"></i>Día en que completó temas</span></div>
+   <p class="mini">En este periodo: ${fmtT(days.reduce((a,d)=>a+(T[d]||0),0))} de práctica en ${days.filter(d=>T[d]>0).length} de ${N} días · ${cum[N-1]-before} temas completados · progreso de ${pcts[0]} % a ${pcts[N-1]} %.${Object.keys(rec.pctDay||{}).length?'':' El progreso de días anteriores se calcula con las fechas en que completó cada tema; desde ahora se guarda también el porcentaje exacto de cada día.'}</p>`;
+  W.querySelectorAll('[data-str]').forEach(b=>b.classList.toggle('pri',+b.dataset.str==STR))};
+ /* comportamiento */
+ const hrs=Array(24).fill(0),wds=Array(7).fill(0);vis.forEach(v=>{hrs[hb(v.start)]+=v.act||0;wds[wdb(v.start)]+=v.act||0});
+ if(!vis.length)Object.entries(T).forEach(([k,s])=>{wds[(new Date(k+'T12:00:00').getDay()+6)%7]+=s});
+ const hm=Math.max(1,...hrs),wm=Math.max(1,...wds);
+ const bestH=hrs.indexOf(Math.max(...hrs)),bestW=wds.indexOf(Math.max(...wds));
+ const franja=h=>h<12?'en la mañana':h<18?'en la tarde':'en la noche';
+ const bySec={};dk.forEach(([k])=>{const n=SECN2[k.split(':')[0]]||'Otros';bySec[n]=(bySec[n]||0)+1});const secs=Object.entries(bySec).sort((a,b)=>b[1]-a[1]);const sm=Math.max(1,...secs.map(x=>x[1]));
+ let ear={};try{ear=JSON.parse(rec.data&&rec.data['tj-ear']||'{}').m||{}}catch(e){}const eN=Object.values(ear).reduce((a,v)=>a+(v.n||0),0),eOk=Object.values(ear).reduce((a,v)=>a+(v.ok||0),0);
+ const recent=dk.sort((a,b)=>b[1]-a[1]).slice(0,8);const RN=Object.fromEntries(((rec.prog&&rec.prog.recent)||[]).filter(x=>x[1]).map(x=>[x[0],x[1]]));
+ const tn=k=>RN[k]||k.split(':').slice(1).join(' ').replace(/[-_]/g,' ');
+ const grp=STL.filter(x=>instFam(x.inst)==instFam(rec.inst));const gAvg=grp.length?Math.round(grp.reduce((a,x)=>a+(x.pct||0),0)/grp.length):0;
+ const el=rec.prog&&rec.prog.el;
+ /* lectura en palabras */
+ const notes=[];
+ if(!tot)notes.push('Todavía no ha practicado en el taller.');
+ else{if(since===0)notes.push('Practicó hoy.');else if(since===1)notes.push('Practicó ayer.');else if(since!=null)notes.push(`Lleva ${since} días sin practicar${since>=7?': conviene escribirle.':'.'}`);
+  if(streak>1)notes.push(`Va en una racha de ${streak} días seguidos.`);
+  if(trend!=null&&w7p)notes.push(`Esta semana practicó ${fmtT(w7)}, ${trend>=0?trend+' % más':Math.abs(trend)+' % menos'} que la semana anterior.`);else if(w7)notes.push(`Esta semana practicó ${fmtT(w7)}.`);
+  if(Math.max(...hrs)>0)notes.push(`Suele practicar ${franja(bestH)} (alrededor de las ${bestH}:00) y sobre todo los ${DS[bestW]}.`);
+  if(sesAvg)notes.push(`Sus sesiones duran en promedio ${fmtT(sesAvg)}.`);
+  if(rec.pct!=null&&grp.length>1)notes.push(`Su progreso (${rec.pct} %) está ${rec.pct>gAvg?'por encima':rec.pct<gAvg?'por debajo':'en'} del promedio de su instrumento (${gAvg} %).`);
+  if(secs.length)notes.push(`Donde más temas ha completado: ${secs.slice(0,2).map(x=>x[0]).join(' y ')}.`);}
+ W.innerHTML=`<div class="sthead"><div><h3>${esc(rec.name)}</h3><p class="mini">${INSI[instFam(rec.inst)]||''} ${esc(rec.inst?INSTN[instFam(rec.inst)]:'Sin instrumento')} · nivel de trabajo ${rec.level||'—'} · niveles abiertos hasta el ${rec.unlock||1} · última actividad ${rec.updated?esc(fdt(rec.updated)):'—'}</p></div><a class="btn" href="#admin-${esc(rec.id)}">Ficha completa</a></div>
+  <div class="ust big stk"><div><b>${rec.pct||0} %</b><span>progreso del taller</span><div class="pbar sm"><i style="width:${rec.pct||0}%"></i></div></div><div><b>${nDone}</b><span>temas completados</span></div><div><b>${fmtT(tot)}</b><span>tiempo total</span></div><div><b>${fmtT(w7)}</b><span>últimos 7 días${trend!=null&&w7p?` <em class="${trend>=0?'up':'dn'}">${trend>=0?'▲':'▼'} ${Math.abs(trend)} %</em>`:''}</span></div><div><b>${fmtT(sumN(30))}</b><span>últimos 30 días</span></div><div><b>${act30}</b><span>días activos de 30</span></div><div><b>${streak}</b><span>racha actual (mejor: ${best})</span></div><div><b>${ses.length?fmtT(sesAvg):'—'}</b><span>duración media por sesión</span></div></div>
+  <div class="stread"><b>En resumen</b><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
+  <div class="sthd"><h3>Práctica y progreso por día</h3><div class="ctl">${[14,30,60,90].map(n=>`<button class="btn sm" data-str="${n}">${n} días</button>`).join('')}</div></div>
+  <div id="stC"></div>
+  <div class="stcols"><div><h3>A qué hora practica</h3><div class="sth">${hrs.map((s,h)=>`<div title="${h}:00–${h+1}:00 · ${fmtT(s)}"><i style="height:${(s/hm*100).toFixed(0)}%"></i><span>${h%3==0?h:''}</span></div>`).join('')}</div>
+   <h3>Qué días practica</h3><div class="stw">${wds.map((s,i)=>`<div><span>${DS[i].slice(0,3)}</span><i style="width:${(s/wm*100).toFixed(0)}%"></i><b>${fmtT(s)}</b></div>`).join('')}</div></div>
+   <div><h3>Temas completados por sección</h3>${secs.length?`<div class="stw">${secs.map(([n,c])=>`<div><span>${esc(n)}</span><i style="width:${(c/sm*100).toFixed(0)}%"></i><b>${c}</b></div>`).join('')}</div>`:'<p class="sub">Todavía no ha completado temas.</p>'}
+   <h3>Otros datos</h3><ul class="stx2"><li>Sesiones registradas: <b>${ses.length}</b></li><li>Oído: <b>${eN?Math.round(eOk/eN*100)+' % de aciertos':'sin respuestas'}</b>${eN?` en ${eN} preguntas`:''}</li><li>Elementales: <b>${el?`${el.days} días${el.streak>1?' · racha de '+el.streak:''}`:'sin datos'}</b></li><li>Progreso medio de su instrumento: <b>${gAvg} %</b> (${grp.length} estudiante${grp.length>1?'s':''})</li></ul>
+   <h3>Lo último que completó</h3>${recent.length?`<ul class="stx2">${recent.map(([k,t])=>`<li>${esc(tn(k))} <span class="mini">${esc(fdt(t))}</span></li>`).join('')}</ul>`:'<p class="sub">—</p>'}</div></div>`;
+ W.querySelectorAll('[data-str]').forEach(b=>b.onclick=()=>{STR=+b.dataset.str;draw()});draw()}
+}
 
 /* ---------- inicio de la aplicación ---------- */
 $('#bPh').onclick=()=>{if(!cur)return;const c=cur.c,o=cur.o;stopSeq();perform([{c,beats:4,opt:o,nx:o.nx||null}],{bpm:100,groove:'plaque',backing:false,phrase:true,plv:LEVEL,seed:'estudio:'+c})};

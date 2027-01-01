@@ -1025,6 +1025,17 @@ var tj_default = async (req) => {
       prog: cleanProg(body.prog) || prev.prog || null,
       updated: Date.now()
     };
+    {
+      const dk = (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+      const pd = { ...prev.pctDay || {} };
+      pd[dk] = Math.max(pd[dk] || 0, rec.pct);
+      const ks = Object.keys(pd).sort();
+      while (ks.length > 400) delete pd[ks.shift()];
+      rec.pctDay = pd;
+      const dd = { ...prev.doneDay || {} };
+      dd[dk] = Math.max(dd[dk] || 0, rec.done);
+      rec.doneDay = dd;
+    }
     addVisit(rec, body.visit);
     if (typeof body.page === "string") {
       rec.page = body.page.slice(0, 120);
@@ -1069,7 +1080,7 @@ var tj_default = async (req) => {
   if (op === "user") {
     if (!okId(body.id)) return J({ error: "id inv\xE1lido" }, 400);
     const r = await getU(body.id);
-    return J({ rec: r && { ...pub(r), time: r.time, data: r.data, visits: (r.visits || []).slice(-60) } });
+    return J({ rec: r && { ...pub(r), time: r.time, data: r.data, pctDay: r.pctDay || {}, doneDay: r.doneDay || {}, visits: (r.visits || []).slice(-400) } });
   }
   if (op === "create") {
     const first = cap(body.first), last = cap(body.last), id = slug(first, last), pass = String(body.pass || "12345");
@@ -1101,6 +1112,8 @@ var tj_default = async (req) => {
       r.level = null;
       r.prog = null;
       r.visits = [];
+      r.pctDay = {};
+      r.doneDay = {};
     }
     await store.setJSON("u/" + body.id, r);
     return J({ ok: true });
