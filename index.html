@@ -819,6 +819,19 @@ button.mchip{cursor:pointer;font:inherit;color:inherit;text-align:left}button.mc
 .plf input{font:inherit;font-size:.85rem;padding:2px 4px;border:1px solid var(--line2);border-radius:6px;background:var(--pan);color:var(--ink)}
 .plr.flash{animation:plfl 1.6s}@keyframes plfl{0%,60%{background:rgba(214,137,16,.25)}100%{background:transparent}}
 @media(max-width:700px){.plmog{grid-template-columns:54px repeat(7,1fr);}.plmog>span.plmi{grid-column:1/-1;margin-bottom:6px}.plmog>span:nth-child(9){display:none}.plgb span{display:none}}
+/* puente entre acordes del tono */
+.brsec{border-left:4px solid var(--blu)}.brc2{flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}.brc2 select{min-width:130px}
+.brl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0 14px}
+.brb{text-align:left;border:1px solid var(--line2);background:var(--pan);color:var(--ink);border-radius:12px;padding:9px 12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit}
+.brb b{font-size:.93rem}.brb span{font-size:.8rem;color:var(--mut)}.brb em{font-style:normal;font-size:.72rem;color:var(--blu);font-weight:700}
+.brb:hover{border-color:var(--blu)}.brb.on{border-color:var(--blu);box-shadow:0 0 0 2px var(--blu) inset;background:var(--pan2)}
+.bro{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:start}@media(max-width:820px){.bro{grid-template-columns:1fr}.brcw{max-width:260px;margin:0 auto}}
+.bro h4{margin:0 0 8px}.brj{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.brar{color:var(--mut);font-weight:700}
+.brbass{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:.9rem}.brbass b{background:var(--bg2);border-radius:6px;padding:2px 8px}.brv{font-size:.75rem;color:var(--mut);margin:0 2px}
+.brc{width:100%;height:auto}.brc0{fill:none;stroke:var(--line2)}.brd{fill:var(--pan2);stroke:var(--blu);stroke-width:1.5}.brn{fill:var(--bg2);stroke:var(--line)}
+.brt{font-size:10.5px;text-anchor:middle;fill:var(--ink);font-weight:700}.brt.off{fill:var(--mut);font-weight:400}
+.bra{stroke:var(--red);stroke-width:2.2}.brah{fill:var(--red)}.brs{fill:var(--blu)}.bre{fill:var(--ok)}.brm{fill:var(--red)}.brnum{font-size:9.5px;text-anchor:middle;fill:#fff;font-weight:700}
+.brnx span{white-space:nowrap}
 
 </style>
 </head>
@@ -2998,6 +3011,124 @@ RENDER.progresion=(id,force)=>{const P=PROGS.find(p=>p.id==id);if(!P){location.h
    perform(items,{bpm:+$('#plBpm').value,groove:$('#plGr').value,backing:$('#plBk').checked,label:(j,it)=>{if(it.first)$('#p12s').textContent=`Tono: ${pretty(CK[it.kk])} · ${it.n} de 12`},onEnd:()=>{$('#p12s').textContent='Terminaste los 12 tonos. Marca los que ya tocas sin mirar.'}})}};
 };
 const CY=[0,5,10,3,8,1,6,11,4,9,2,7];
+
+/* ================= PUENTE ENTRE ACORDES DEL TONO =================
+   En la página de Progresiones, encima del «Puente para cambiar de tono»: eliges un tono (mayor o menor), el acorde de partida
+   y el de llegada (dos grados del campo armónico) y el taller propone varias formas de pasar de uno a otro, según el nivel:
+   directo, por su dominante, por grados, con el bajo caminando, ii–V, círculo de quintas, disminuido de paso, sustituto
+   tritonal, cadena de dominantes, backdoor, préstamo modal, planeo cromático, Coltrane, ii–V alterado…
+   Cada camino: los acordes (se tocan y se ven arriba), su función, por qué funciona, el bajo y el círculo de quintas. */
+{
+const BR={k:7,mi:0,a:0,b:2,r:null};
+const DEGM=[[0,'M','I'],[2,'m','ii'],[4,'m','iii'],[5,'M','IV'],[7,'dom','V'],[9,'m','vi'],[11,'hd','vii']];
+const DEGm=[[0,'m','i'],[2,'hd','ii'],[3,'M','♭III'],[5,'m','iv'],[7,'dom','V'],[8,'M','♭VI'],[10,'dom','♭VII']];
+const degs=()=>BR.mi?DEGm:DEGM;
+const TT=()=>tbl(BR.mi?(BR.k+3)%12:BR.k);
+const cn=(r,q)=>nm(TT(),BR.k+r)+q;
+const pcsOf=c=>{const p=parse(c);return p?fmla(p.q).map(l=>md(p.r+lsem(l))):[]};
+/* calidad de cada grado según el nivel: tríadas (1–2), séptimas (3), novenas y trecenas (4–6) */
+function qOf(base,lv,r){const mi=BR.mi;
+ if(base=='M')return lv<=2?'':lv==3?'maj7':lv==6&&(mi?r==8:r==5)?'maj7#11':'maj9';
+ if(base=='m')return lv<=2?'m':lv==3?'m7':(!mi&&r==4)?'m7':'m9';
+ if(base=='hd')return lv<=2?'dim':'m7b5';
+ /* dominante */ if(mi&&r==10)return lv==1?'':lv<=3?'7':'9';return lv==1?'':lv<=3?'7':mi?'7b9':'13'}
+const isMinB=b=>b=='m'||b=='hd';
+const rnQ=(rn,q)=>rn+(/maj/.test(q)?'maj7':q=='m7b5'?'ø7':q=='dim'?'°':/^(m7|m9|m11|7|9|13|7b9|7alt|13b9)$/.test(q)?'7':'');
+const dn=(k,t)=>{const n=BR.mi?['i','ii','♭III','iv','V','♭VI','♭VII']:['I','ii','iii','IV','V','vi','vii'];return n};
+/* acorde de dominante secundario según el nivel y el destino */
+const domQ=(lv,tMin)=>lv==1?'':lv<=3?'7':lv<=5?(tMin?'7b9':'13'):'7alt';
+const iiQ=(lv,tMin)=>tMin?'m7b5':lv<=3?'m7':'m9';
+function routes(lv){const D=degs(),A=D[BR.a],B=D[BR.b];if(!A||!B||BR.a==BR.b)return[];
+ const X={r:A[0],q:qOf(A[1],lv,A[0]),rn:A[2],base:A[1]},T={r:B[0],q:qOf(B[1],lv,B[0]),rn:B[2],base:B[1]};
+ const tMin=isMinB(T.base),tHd=T.base=='hd',tMaj=!tMin;
+ const xC=cn(X.r,X.q),tC=cn(T.r,T.q),tN=nm(TT(),BR.k+T.r),xN=nm(TT(),BR.k+X.r);
+ const of=s=>T.r==0?s:s+'/'+T.rn;/* V/iii, o V si el destino es la tónica */
+ const sp=(se,dg)=>{const n=spell(tN,se,dg);return /bb|x|##/.test(n)?(/bb/.test(n)?FL:SH)[md(BR.k+T.r+se)]:n},cs=(se,dg,q)=>sp(se,dg)+q;
+ const st=(r,q,fn)=>({c:cn(r,q),fn});const S0={c:xC,fn:rnQ(X.rn,X.q)},S1={c:tC,fn:rnQ(T.rn,T.q)};
+ const L=[];const add=(o,lvR)=>{if(!o)return;o.lv=lvR;o.steps=[S0,...o.mid,S1].filter((s,i,a)=>!i||s.c!=a[i-1].c);if(o.steps.length<2)return;if(L.some(x=>x.steps.map(s=>s.c).join()==o.steps.map(s=>s.c).join()))return;L.push(o)};
+ const com=pcsOf(xC).filter(p=>pcsOf(tC).includes(p)).map(p=>nm(TT(),p));
+ /* 1 · directo */
+ add({id:'dir',n:'Directo',mid:[],d:`Sin acorde de paso: ${pretty(xC)} va directo a ${pretty(tC)}.${com.length?` Comparten ${com.length==1?'la nota':com.length+' notas:'} ${com.map(pretty).join(', ')}, que se queda${com.length>1?'n':''} quieta${com.length>1?'s':''}; las demás voces se mueven lo mínimo.`:' No comparten notas: mueve cada voz a la nota más cercana.'}`},1);
+ /* 2 · por su dominante */
+ if(!tHd){const V=md(T.r+7),vq=domQ(lv,tMin);add({id:'dom',n:'Por su dominante',mid:[{c:cs(7,5,vq),fn:of('V'+(vq?'7':''))}],
+  d:`El acorde ${vq?'dominante':'mayor'} una quinta arriba de ${pretty(tN)} (${pretty(cs(7,5,vq))}) es su dominante: su 3ª, ${pretty(sp(11,7))}, es la sensible que sube medio tono a ${pretty(tN)}. Es la forma más fuerte de anunciar un acorde.`},1)}
+ /* 3 · por grados (acordes del tono) */
+ {const ia=BR.a,ib=BR.b,up=(ib-ia+7)%7,dw=(ia-ib+7)%7,dir=up<=dw?1:-1,n=Math.min(up,dw);if(n>=2&&n<=3){const mid=[];for(let j=1;j<n;j++){const d=D[(ia+dir*j+7)%7];const q=qOf(d[1],lv,d[0]);mid.push({c:cn(d[0],q),fn:rnQ(d[2],q)})}
+  add({id:'grad',n:dir>0?'Subiendo por grados':'Bajando por grados',mid,d:`La raíz ${dir>0?'sube':'baja'} por la escala de ${pretty(nm(TT(),BR.k))}${BR.mi?' menor':''}, un grado por acorde, usando solo acordes del tono. Suena natural porque nunca sale de la tonalidad.`},1)}}
+ /* 4 · cadencia plagal hacia el destino */
+ if(!tHd){const P=md(T.r+5),pq=tMin?(lv<=2?'m':lv==3?'m7':'m9'):(lv<=2?'':lv==3?'maj7':'maj9');add({id:'plag',n:'Cadencia plagal (IV del destino)',mid:[{c:cs(5,4,pq),fn:of(tMin?'iv':'IV')}],d:`El acorde una cuarta arriba de ${pretty(tN)} (${pretty(cs(5,4,pq))}) llega a él con el movimiento del «amén»: más suave que la dominante, muy del gospel y del soul.`},2)}
+ /* 5 · bajo que camina con inversiones */
+ {const sc=D.map(d=>d[0]),ia=BR.a,ib=BR.b,up=(ib-ia+7)%7,dw=(ia-ib+7)%7,dir=up<=dw?1:-1,n=Math.min(up,dw);
+  if(n>=2&&n<=4){const mid=[];for(let j=1;j<n;j++){const bs=sc[(ia+dir*j+7)%7];
+    const inv=[[X.r,lv<=2?X.q:qOf(A[1],Math.min(lv,3),A[0])],[T.r,lv<=2?T.q:qOf(B[1],Math.min(lv,3),B[0])],[7,lv<=1?'':'7'],[BR.mi?3:0,BR.mi?'':''],[5,BR.mi?'m':'']].map(([r,q])=>({r,q,p:pcsOf(cn(r,q))}));
+    const h=inv.find(o=>o.p.includes(md(BR.k+bs))&&md(BR.k+o.r)!=md(BR.k+bs));
+    if(h){mid.push({c:cn(h.r,h.q)+'/'+nm(TT(),BR.k+bs),fn:'bajo '+pretty(nm(TT(),BR.k+bs))})}else{const d=D[(ia+dir*j+7)%7];mid.push({c:cn(d[0],qOf(d[1],Math.min(lv,3),d[0])),fn:d[2]})}}
+   add({id:'bajo',n:'Bajo que camina (inversiones)',mid,d:`Los acordes casi no cambian, pero el bajo ${dir>0?'sube':'baja'} nota por nota de ${pretty(xN)} a ${pretty(tN)} usando inversiones (la nota después de la barra va en el bajo). Es el recurso de las baladas y del gospel para que todo fluya.`},2)}}
+ /* 6 · ii – V hacia el destino */
+ if(!tHd){const ii=md(T.r+2),V=md(T.r+7),iq=iiQ(lv,tMin),vq=lv<=3?'7':tMin?'7b9':'13';add({id:'iiv',n:'ii – V hacia el destino',mid:[{c:cs(2,2,iq),fn:of(tMin?'iiø7':'ii7')},{c:cs(7,5,vq),fn:of('V7')}],
+  d:`${pretty(tC)} se anuncia con su propio ii – V: ${pretty(cs(2,2,iq))} y ${pretty(cs(7,5,vq))}. Es la célula básica del jazz: cualquier acorde se puede «tonicizar» con su ii – V.${tMin?' Como el destino es menor, el ii es semidisminuido y la dominante lleva ♭9.':''}`},3)}
+ /* 7 · círculo de quintas dentro del tono */
+ {const mid=[];let i=BR.a,ok=false;for(let j=0;j<5;j++){i=(i+3)%7;if(i==BR.b){ok=true;break}const d=D[i],q=qOf(d[1],lv,d[0]);mid.push({c:cn(d[0],q),fn:rnQ(d[2],q)})}
+  if(ok&&mid.length>=1&&mid.length<=4)add({id:'circ',n:'Círculo de quintas del tono',mid,d:`Cada raíz baja una quinta (o sube una cuarta) sin salir del tono: es el movimiento de Autumn Leaves y de Fly Me to the Moon. La 7ª de cada acorde baja medio tono a la 3ª del siguiente.`},3)}
+ /* 8 · disminuido de paso */
+ {const dr=md(T.r-1),dC=cs(11,7,'dim7');if(md(X.r)!=dr)add({id:'dim',n:'Disminuido de paso',mid:[{c:dC,fn:T.r==0?'vii°7':'vii°7/'+T.rn}],d:`${pretty(dC)} está medio tono debajo de ${pretty(tN)}: todas sus notas resuelven por medio tono a las de ${pretty(tC)}. ${md(T.r-X.r)==2?'Como el bajo sube un tono entero, el disminuido rellena el medio tono: el bajo sube cromático.':'Es el acorde de paso favorito del stride y del gospel.'}`},3)}
+ /* 9 · sustituto tritonal */
+ if(!tHd){const ii=md(T.r+2),sb=md(T.r+1),iq=iiQ(lv,tMin),sq=lv>=6?'7#11':'7';add({id:'trit',n:'Sustituto tritonal',mid:[{c:cs(2,2,iq),fn:of(tMin?'iiø7':'ii7')},{c:cs(1,2,sq),fn:T.r==0?'subV7':'subV7/'+T.rn}],d:`En lugar de la dominante, el acorde de séptima medio tono arriba del destino (${pretty(cs(1,2,sq))}). Comparte el tritono con la dominante original, y el bajo baja cromático a ${pretty(tN)}.`},4)}
+ /* 10 · cadena de dominantes */
+ if(!tHd){const V2=md(T.r+2),V=md(T.r+7),q2=lv>=5?'9':'7',q1=lv<=3?'7':tMin?'7b9':'13';add({id:'cad',n:'Cadena de dominantes',mid:[{c:cs(2,2,q2),fn:T.r==0?'V7/V':'V7/V/'+T.rn},{c:cs(7,5,q1),fn:of('V7')}],d:`Dos dominantes seguidas, cada una quinta abajo de la anterior: ${pretty(cs(2,2,q2))} resuelve en ${pretty(cs(7,5,q1))}, que resuelve en ${pretty(tC)}. Es el sonido del ragtime y del puente del rhythm changes.`},4)}
+ /* 11 · préstamo modal: iv menor */
+ if(tMaj){const P=md(T.r+5),pq=lv>=5?'m6':'m6';add({id:'prest',n:'Préstamo modal (iv menor)',mid:[{c:cs(5,4,pq),fn:of('iv6')}],d:`Un acorde menor prestado de ${pretty(tN)} menor: ${pretty(cs(5,4,pq))}. Su 3ª menor baja medio tono a la 5ª de ${pretty(tN)}: el color agridulce de las baladas y del soul.`},4)}
+ /* 12 · dominante suspendida */
+ if(!tHd){const V=md(T.r+7),q2=tMin?'7b9':'13';add({id:'sus',n:'Dominante suspendida',mid:[{c:cs(7,5,'9sus4'),fn:of('V9sus')},{c:cs(7,5,q2),fn:of('V7')}],d:`La dominante primero suspendida (${pretty(cs(7,5,'9sus4'))}: sin 3ª, flota) y luego resuelta (${pretty(cs(7,5,q2))}): la tensión se alarga antes de llegar. Muy de Herbie Hancock y del neo-soul.`},4)}
+ /* 13 · backdoor */
+ if(tMaj){const iv=md(T.r+5),b7=md(T.r+10);add({id:'back',n:'Backdoor (puerta trasera)',mid:[{c:cs(5,4,'m7'),fn:of('iv7')},{c:cs(10,7,lv>=6?'13':'9'),fn:of('♭VII7')}],d:`Llega a ${pretty(tN)} «por la puerta de atrás»: ${pretty(cs(5,4,'m7'))} y ${pretty(cs(10,7,lv>=6?'13':'9'))}, acordes del menor paralelo. La ${pretty(sp(8,6))} baja a la 5ª y la ${pretty(sp(10,7))} sube a la raíz. Lady Bird, Misty.`},5)}
+ /* 14 · ii – V del sustituto tritonal */
+ if(!tHd){const a=md(T.r+8),b=md(T.r+1);add({id:'iisub',n:'ii – V del sustituto tritonal',mid:[{c:cs(8,6,'m7'),fn:'ii/subV'},{c:cs(1,2,'7'),fn:T.r==0?'subV7':'subV7/'+T.rn}],d:`El ii – V medio tono arriba del ii – V normal (${pretty(cs(8,6,'m7'))} – ${pretty(cs(1,2,'7'))}): todo se desliza medio tono y cae en ${pretty(tC)}. Un color típico de arreglos de big band y de Bill Evans.`},5)}
+ /* 15 · planeo cromático */
+ {const p=md(T.r+1),q=T.q;add({id:'slip',n:'Planeo cromático (side-slip)',mid:[{c:cs(1,2,q),fn:'½ tono arriba'}],d:`El mismo acorde de llegada, pero medio tono arriba (${pretty(cs(1,2,q))}), que baja a ${pretty(tC)}: todas las voces se mueven juntas medio tono. Sonido moderno y «outside» por un instante.`},5)}
+ /* 16 · ii – V alterado */
+ if(!tHd){const ii=md(T.r+2),V=md(T.r+7);add({id:'alt',n:'ii – V alterado',mid:[{c:cs(2,2,tMin?'m7b5':'m9'),fn:of(tMin?'iiø7':'ii9')},{c:cs(7,5,'7alt'),fn:of('V7alt')}],d:`La dominante con todas sus tensiones alteradas (♭9, ♯9, ♭13): es la más tensa posible y resuelve con fuerza en ${pretty(tC)}. Sobre ella va la escala alterada (menor melódica medio tono arriba).`},6)}
+ /* 17 · Coltrane */
+ if(tMaj){const r=T.r,m=[[2,2,'m7','ii7'],[3,3,'7','V7/♭VI'],[8,6,'maj7','♭VI'],[11,7,'7','V7/III'],[4,3,'maj7','III'],[7,5,'7',of('V7')]];add({id:'coltr',n:'Sustitución de Coltrane',mid:m.map(([a,g,q,f])=>({c:cs(a,g,q),fn:f})),d:`Como en Giant Steps y Countdown: antes de llegar a ${pretty(tN)}, la armonía visita dos tónicas a una 3ª mayor de distancia (${pretty(sp(8,6))} y ${pretty(sp(4,3))}), cada una con su dominante. El ciclo divide la octava en tres partes iguales.`},6)}
+ return L.filter(r=>r.lv<=lv)}
+/* ----- dibujo ----- */
+const C5=[0,7,2,9,4,11,6,1,8,3,10,5];
+function circ(steps){const W=230,c=W/2,R=88,pos=pc=>{const i=C5.indexOf(md(pc)),a=-Math.PI/2+i*Math.PI/6;return[c+R*Math.cos(a),c+R*Math.sin(a)]};
+ const dia=degs().map(d=>md(BR.k+d[0])),rts=steps.map(s=>parse(s.c.split('/')[0]).r);
+ let sv=`<svg viewBox="0 0 ${W} ${W}" class="brc" aria-label="Camino en el círculo de quintas"><circle cx="${c}" cy="${c}" r="${R}" class="brc0"/>`;
+ C5.forEach(pc=>{const[x,y]=pos(pc),on=dia.includes(pc);sv+=`<circle cx="${x}" cy="${y}" r="15" class="${on?'brd':'brn'}"/><text x="${x}" y="${y+4}" class="brt${on?'':' off'}">${esc(pretty(nm(TT(),pc)))}</text>`});
+ for(let i=0;i+1<rts.length;i++){const[a,b]=[pos(rts[i]),pos(rts[i+1])];if(rts[i]==rts[i+1])continue;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;sv+=`<line x1="${(a[0]+ux*16).toFixed(1)}" y1="${(a[1]+uy*16).toFixed(1)}" x2="${(b[0]-ux*19).toFixed(1)}" y2="${(b[1]-uy*19).toFixed(1)}" class="bra" marker-end="url(#brm)"/>`}
+ const seen={};rts.forEach((r,i)=>{const[x,y]=pos(r),k=seen[r]=(seen[r]||0)+1,ox=x+11-(k-1)*17,oy=y-11;sv+=`<circle cx="${ox}" cy="${oy}" r="8" class="${i==0?'brs':i==rts.length-1?'bre':'brm'}"/><text x="${ox}" y="${oy+3.5}" class="brnum">${i+1}</text>`});
+ return sv+`<defs><marker id="brm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" class="brah"/></marker></defs></svg>`}
+const ivN=s=>({0:'=',1:'½ tono',2:'1 tono',3:'3ª m',4:'3ª M',5:'4ª',6:'tritono'})[s];
+function bassPath(steps){const bs=steps.map(s=>{const p=parse(s.c);return p.bass!=null?p.bass:p.r});return bs.map((b,i)=>{let h=`<b>${esc(pretty(nm(TT(),b)))}</b>`;if(i+1<bs.length){let d=md(bs[i+1]-b);const up=d<=6;const s=up?d:12-d;h+=`<span class="brv">${s?(up?'↑':'↓')+' '+ivN(s):'='}</span>`}return h}).join('')}
+function drawBR(){const W=$('#brW');if(!W)return;const all=routes(6),mine=routes(LEVEL),nxt=all.filter(r=>r.lv>LEVEL&&!mine.some(m=>m.id==r.id));
+ if(!mine.length){W.innerHTML='<p class="sub">Elige dos acordes distintos.</p>';return}
+ if(!BR.r||!mine.find(r=>r.id==BR.r))BR.r=mine[mine.length>1?1:0].id;const R=mine.find(r=>r.id==BR.r);
+ const n=R.steps.length,len=s=>i=>i==0||i==n-1?1:n-2==1?1:2;
+ const xs=R.steps.map(s=>({c:s.c}));annotate(xs,TT(),md(BR.k+(BR.mi?3:0)));xs.forEach((x,i)=>{x.rn=R.steps[i].fn});
+ W.innerHTML=`<div class="brl" role="radiogroup" aria-label="Formas de pasar">${mine.map(r=>`<button class="brb${r.id==BR.r?' on':''}" data-brr="${r.id}" role="radio" aria-checked="${r.id==BR.r}"><b>${esc(r.n)}</b><span>${r.steps.map(s=>pretty(s.c)).join(' → ')}</span><em>Nivel ${r.lv}</em></button>`).join('')}</div>
+  <div class="bro"><div class="brm2"><h4>${esc(R.n)} <span class="tag">Nivel ${R.lv}</span></h4><div class="j brj" id="brOut">${xs.map((x,i)=>chBtn(x,i==0||i==n-1?1:n==3?1:2)).join('<span class="brar">→</span>')}</div>
+   <div class="ctl" style="margin:10px 0"><button class="btn pri" id="brP">▶ Tocar este camino</button><button class="btn" id="brA">▶ Comparar todos seguidos</button><label class="mini"><input type="checkbox" id="brB"${BR.bk?' checked':''}> con bajo y batería</label></div>
+   <p>${esc(R.d)}</p><div class="brbass"><span class="mini">El bajo:</span>${bassPath(R.steps)}</div></div>
+   <div class="brcw">${circ(R.steps)}<p class="mini">Círculo de quintas: en color, las notas del tono. Los números siguen el camino de las raíces.</p></div></div>
+  ${nxt.length?`<p class="mini brnx">En los niveles siguientes se abren: ${nxt.map(r=>`<span>🔒 ${esc(r.n)} (nivel ${r.lv})</span>`).join(' · ')}</p>`:''}`;
+ W.querySelectorAll('[data-brr]').forEach(b=>b.onclick=()=>{BR.r=b.dataset.brr;drawBR();playBR()});
+ $('#brP').onclick=playBR;$('#brB').onchange=e=>{BR.bk=e.target.checked};
+ $('#brA').onclick=()=>{stopSeq();const items=[];mine.forEach(r=>{const m=r.steps.length;r.steps.forEach((s,i)=>items.push({c:s.c,beats:i==0||i==m-1?4:m==3?4:2,opt:{},nx:(r.steps[i+1]||{}).c||null}))});perform(items,{bpm:80,groove:BR.bk?'balada':'plaque',backing:!!BR.bk});toast('Suenan los '+mine.length+' caminos, uno tras otro')}}
+function playBR(){playEls($$('#brOut .ch'),4,{bpm:80,groove:BR.bk?'balada':'plaque',backing:!!BR.bk})}
+function fillBR(){const D=degs(),lv=LEVEL,o=D.map((d,i)=>`<option value="${i}">${esc(d[2])} · ${esc(pretty(cn(d[0],qOf(d[1],lv,d[0]))))}</option>`).join('');$('#brF').innerHTML=o;$('#brT').innerHTML=o;$('#brF').value=BR.a;$('#brT').value=BR.b}
+const _rp=RENDER.progresiones;
+RENDER.progresiones=(...a)=>{_rp(...a);if(VOICE)return;const anchor=[...$$('#p-progresiones .sec.note.red')].find(s=>/Puente para cambiar de tono/.test(s.textContent));if(!anchor)return;
+ anchor.insertAdjacentHTML('beforebegin',`<div class="sec note brsec"><h3>Puente entre acordes del tono</h3><p class="sub" style="margin:6px 0 12px">Elige un tono y dos acordes de su campo armónico: el taller te muestra varias formas de pasar de uno a otro. Cada nivel abre caminos más ricos, con acordes más complejos.</p>
+  <div class="ctl brc2"><label>Tono<select id="brK"></select></label><div class="seg" id="brMi"><button data-v="0" aria-pressed="${!BR.mi}">Mayor</button><button data-v="1" aria-pressed="${!!BR.mi}">Menor</button></div><label>De<select id="brF"></select></label><button class="btn sm" id="brX" title="Invertir">⇄</button><label>A<select id="brT"></select></label></div><div id="brW"></div></div>`);
+ keyOpts($('#brK'),BR.k);fillBR();
+ $('#brK').onchange=e=>{BR.k=+e.target.value;fillBR();drawBR()};$('#brF').onchange=e=>{BR.a=+e.target.value;drawBR()};$('#brT').onchange=e=>{BR.b=+e.target.value;drawBR()};
+ $('#brX').onclick=()=>{[BR.a,BR.b]=[BR.b,BR.a];fillBR();drawBR()};
+ $('#brMi').onclick=e=>{const b=e.target.closest('button');if(!b)return;BR.mi=+b.dataset.v;$$('#brMi button').forEach(x=>x.setAttribute('aria-pressed',x==b));fillBR();drawBR()};
+ drawBR()};
+window.__BR={BR,routes,degs,cn};
+}
 
 /* ---------- tu canción: rearmonización en 6 niveles acumulativos ---------- */
 const LVD=['Séptimas: cada tríada pasa a su acorde de séptima según su grado (Imaj7, ii7, iii7, IVmaj7, V7, vi7, viiø).','Colores: 9, 11 y 13; ♯11 sobre el IV; final en 6/9 y el V suspendido antes de resolver (V9sus4 – V13).','Dominantes: un dominante secundario antes de cada cambio de acorde y ii–V completo cuando un acorde se repite o antes del V.','Sustituciones: sustitución tritonal de los dominantes, disminuidos de paso cuando el bajo sube un tono, V7 alterado en la cadencia y sustitutos diatónicos (vi o iii en lugar del I repetido).','Intercambio modal: IV – iv antes del I, iiø prestado de la menor y llegada final por la puerta de atrás (iv7 – ♭VII9) o por ♭VI – ♭VII.','Coltrane y ii–V sustituidos: la cadencia final se convierte en el ciclo de Coltrane y cada ii–V secundario se cambia por el ii–V a un tritono.'];
