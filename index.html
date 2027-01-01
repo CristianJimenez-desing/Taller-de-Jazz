@@ -4874,7 +4874,7 @@ RHY.forEach(r=>Object.keys(r).forEach(k=>{if(typeof r[k]=='string'&&!['id','g'].
 LEVELS.forEach(L=>{['d','t','sub'].forEach(k=>{if(typeof L[k]=='string')L[k]=gaStr(L[k])});L.les.forEach(x=>{x.p=x.p.map(p=>gaStr(gaStr(p,HAND)))})});
 LICKS.forEach(L=>{if(L.d)L.d=gaStr(gaStr(L.d.replace(/la mano derecha/g,'la púa').replace(/mano derecha/g,'púa'),HAND))});
 PROGS.forEach(P=>Object.keys(P).forEach(k=>{if(['c','id','rn','t','g','k','gr','sids'].includes(k))return;if(typeof P[k]=='string')P[k]=gaStr(gaStr(P[k],HAND));else if(Array.isArray(P[k])&&P[k].every(x=>typeof x=='string'))P[k]=P[k].map(x=>gaStr(gaStr(x,HAND)))}));
-const SKIP=el=>el&&el.closest&&el.closest('#p-historia,#p-maestros,#p-maestro,#p-glosario,.nogad,script,style,textarea,input');
+const SKIP=el=>el&&el.closest&&el.closest('#p-historia,#p-maestros,#p-maestro,#p-glosario,#p-admin,.nogad,.umod,.ipick,option,select,script,style,textarea,input');
 function gAdapt(root){if(!root)return;if(root.nodeType==3){if(!SKIP(root.parentElement)){const t=root.nodeValue,n=gaStr(t);if(n!==t)root.nodeValue=n}return}if(root.nodeType!=1||SKIP(root))return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);let x;const list=[];while((x=w.nextNode()))list.push(x);list.forEach(t=>{if(SKIP(t.parentElement))return;const v=t.nodeValue,n=gaStr(v);if(n!==v)t.nodeValue=n});
  root.querySelectorAll&&root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(e=>['title','aria-label','placeholder'].forEach(a=>{const v=e.getAttribute(a);if(v){const n=gaStr(v);if(n!==v)e.setAttribute(a,n)}}))}
@@ -5097,7 +5097,7 @@ const BA=[[/Deja la mano izquierda en A y mueve solo una nota de la derecha\./g,
  [/ las teclas/g,' las notas'],[/ teclas/g,' notas'],[/\bPiano (\d+ ?%)/g,'Acordes $1']];
 const baStr=(s)=>{if(typeof s!='string')return s;let o=s;BA.forEach(([a,b])=>{o=o.replace(a,b)});return o};
 LEVELS.forEach(L=>{['d','t','sub'].forEach(k=>{if(typeof L[k]=='string')L[k]=baStr(L[k])})});
-const SKIP=el=>el&&el.closest&&el.closest('#p-historia,#p-maestros,#p-maestro,#p-glosario,.nogad,script,style,textarea,input');
+const SKIP=el=>el&&el.closest&&el.closest('#p-historia,#p-maestros,#p-maestro,#p-glosario,#p-admin,.nogad,.umod,.ipick,option,select,script,style,textarea,input');
 function bAdapt(root){if(!root)return;if(root.nodeType==3){if(!SKIP(root.parentElement)){const t=root.nodeValue,n=baStr(t);if(n!==t)root.nodeValue=n}return}if(root.nodeType!=1||SKIP(root))return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);let x;const list=[];while((x=w.nextNode()))list.push(x);list.forEach(t=>{if(SKIP(t.parentElement))return;const v=t.nodeValue,n=baStr(v);if(n!==v)t.nodeValue=n});
  root.querySelectorAll&&root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(e=>['title','aria-label','placeholder'].forEach(a=>{const v=e.getAttribute(a);if(v){const n=baStr(v);if(n!==v)e.setAttribute(a,n)}}))}
@@ -5564,7 +5564,7 @@ const VA=[[/Piano · Armonía · Improvisación/,'Voz · Armonía · Improvisaci
  [/Solo bajo y batería: el piano calla para que toques tú/g,'Solo base: la voz guía calla para que cantes tú'],[/el piano y la melodía quedan para ti/g,'la melodía queda para ti'],
  [/Los maestros del piano/g,'Los maestros del canto'],[/Tu melodía en piano/g,'Tu melodía'],[/El piano calla y tú tocas su fila/g,'La voz guía calla y tú cantas la fila']];
 window.__VA=VA;const vaStr=s=>{if(typeof s!='string')return s;let o=s;VA.forEach(([a,b])=>{o=o.replace(a,b)});return o};
-const SKIPV=el=>el&&el.closest&&el.closest('#p-historia,#p-maestros,#p-maestro,#p-glosario,script,style,textarea,input');
+const SKIPV=el=>el&&el.closest&&el.closest('#p-historia,#p-maestros,#p-maestro,#p-glosario,#p-admin,.nogad,.umod,.ipick,option,select,script,style,textarea,input');
 function vAdapt(root){if(!root||root.nodeType!=1||SKIPV(root))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);let x;const l=[];while((x=w.nextNode()))l.push(x);l.forEach(t=>{if(SKIPV(t.parentElement))return;const v=t.nodeValue,n=vaStr(v);if(n!==v)t.nodeValue=n})}
 document.addEventListener('DOMContentLoaded',()=>vAdapt(document.body));setTimeout(()=>vAdapt(document.body),0);
 let vaT=null,vaQ=new Set();new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes&&m.addedNodes.forEach(n=>vaQ.add(n.nodeType==3?n.parentElement:n)));if(!vaT)vaT=setTimeout(()=>{vaT=null;const q=[...vaQ];vaQ.clear();q.forEach(vAdapt)},25)}).observe(document.body,{childList:true,subtree:true});
