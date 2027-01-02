@@ -926,7 +926,14 @@ function sums(T) {
   }
   return { td, t7, t30, tot };
 }
-var pub = (r) => r && { id: r.id, name: r.name, inst: fam(r.inst), unlock: r.unlock || 1, level: r.level, pct: r.pct, done: r.done, updated: r.updated, created: r.created, lastLogin: r.lastLogin, prog: r.prog || null, nvis: (r.visits || []).length, page: r.page || null, pageT: r.pageT || null, lastVisit: (r.visits || []).slice(-1)[0] || null, admin: !!r.admin, ...sums(r.time) };
+var tkOf = (r) => {
+  try {
+    return Object.keys(JSON.parse((r.data || {})["tj-done"] || "{}")).filter((k) => k.startsWith("task:")).map((k) => k.slice(5)).slice(0, 300);
+  } catch (e) {
+    return [];
+  }
+};
+var pub = (r) => r && { tk: tkOf(r), hasNote: !!r.note, id: r.id, name: r.name, inst: fam(r.inst), unlock: r.unlock || 1, level: r.level, pct: r.pct, done: r.done, updated: r.updated, created: r.created, lastLogin: r.lastLogin, prog: r.prog || null, nvis: (r.visits || []).length, page: r.page || null, pageT: r.pageT || null, lastVisit: (r.visits || []).slice(-1)[0] || null, admin: !!r.admin, ...sums(r.time) };
 function addVisit(rec, v) {
   if (!v || !/^[a-z0-9]{8,32}$/.test(String(v.sid || ""))) return;
   const now = Date.now(), cl = (x, a, b) => Math.max(a, Math.min(b, +x || 0));
@@ -1044,6 +1051,13 @@ var tj_default = async (req) => {
     await store.setJSON("u/" + S.id, rec);
     return J({ ok: true });
   }
+  if (op === "mytasks") {
+    const r = await getU(S.id);
+    const T = await store.get("cfg/tasks", { type: "json" }).catch(() => null);
+    const f = r ? fam(r.inst) : null;
+    const list = (T && T.list || []).filter((t) => !t.to || t.to === "all" || Array.isArray(t.to) && (t.to.includes(S.id) || f && t.to.includes("inst:" + f))).map((t) => ({ id: t.id, t: t.t, d: t.d || "", href: t.href || "", due: t.due || null, created: t.created || null }));
+    return J({ tasks: list });
+  }
   if (!S.admin) return J({ error: "Solo el administrador puede hacer esto (403)" }, 403);
   if (op === "list") {
     const { blobs } = await store.list({ prefix: "u/" });
@@ -1077,10 +1091,30 @@ var tj_default = async (req) => {
     await store.setJSON("cfg/plan", { ...p, by: S.id, at: Date.now() });
     return J({ ok: true });
   }
+  if (op === "tasks") {
+    const T = await store.get("cfg/tasks", { type: "json" }).catch(() => null);
+    return J({ tasks: T && T.list || [] });
+  }
+  if (op === "tasksSave") {
+    const L = body.tasks;
+    if (!Array.isArray(L) || L.length > 300 || JSON.stringify(L).length > 15e4) return J({ error: "Tareas inv\xE1lidas" }, 400);
+    const clean = L.map((t) => ({ id: String(t.id || "").slice(0, 40), t: String(t.t || "").slice(0, 200), d: String(t.d || "").slice(0, 1e3), href: /^#[\w\-:.%]*$/.test(t.href || "") ? t.href : "", due: /^\d{4}-\d{2}-\d{2}$/.test(t.due || "") ? t.due : null, to: t.to === "all" ? "all" : Array.isArray(t.to) ? t.to.filter((x) => typeof x === "string").slice(0, 200).map((x) => x.slice(0, 60)) : "all", created: t.created || Date.now() })).filter((t) => t.id && t.t);
+    await store.setJSON("cfg/tasks", { list: clean, at: Date.now(), by: S.id });
+    return J({ ok: true, tasks: clean });
+  }
+  if (op === "note") {
+    if (!okId(body.id)) return J({ error: "id inv\xE1lido" }, 400);
+    const r = await getU(body.id);
+    if (!r) return J({ error: "No existe" }, 404);
+    r.note = String(body.text || "").slice(0, 4e3);
+    r.noteAt = Date.now();
+    await store.setJSON("u/" + r.id, r);
+    return J({ ok: true });
+  }
   if (op === "user") {
     if (!okId(body.id)) return J({ error: "id inv\xE1lido" }, 400);
     const r = await getU(body.id);
-    return J({ rec: r && { ...pub(r), time: r.time, data: r.data, pctDay: r.pctDay || {}, doneDay: r.doneDay || {}, visits: (r.visits || []).slice(-400) } });
+    return J({ rec: r && { ...pub(r), time: r.time, data: r.data, pctDay: r.pctDay || {}, doneDay: r.doneDay || {}, note: r.note || "", noteAt: r.noteAt || null, visits: (r.visits || []).slice(-400) } });
   }
   if (op === "create") {
     const first = cap(body.first), last = cap(body.last), id = slug(first, last), pass = String(body.pass || "12345");
